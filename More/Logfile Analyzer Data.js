@@ -9526,17 +9526,16 @@ let parseData = [
 							<circle class="outer" cx="125" cy="125" r="100" fill="#${getColourFrag()}${getColourFrag()}${getColourFrag()}10" stroke="#000" stroke-width="4"/>
 							<path fill="none" stroke="#000" opacity="30%" stroke-dasharray="1.015 2" d="m54.3 54.3 141.4 141.4m-141.4 0L195.7 54.3M125 25v200M25 125h200m-75.5 0a24.5 24.5 0 0 1-24.5 24.5 24.5 24.5 0 0 1-24.5-24.5 24.5 24.5 0 0 1 24.5-24.5 24.5 24.5 0 0 1 24.5 24.5Zm24.5 0a49 49 0 0 1-49 49 49 49 0 0 1-49-49 49 49 0 0 1 49-49 49 49 0 0 1 49 49Zm24.5 0a73.5 73.5 0 0 1-73.5 73.5A73.5 73.5 0 0 1 51.5 125 73.5 73.5 0 0 1 125 51.5a73.5 73.5 0 0 1 73.5 73.5Z"/>
 							<g stroke="#000" class="spikes-data">
-								<path fill="${colours[colourSequence[00][0]]}" d="M122 13.5v11.3h6.4V13.5l-3.2-10.7z"></path>
-								<path fill="${colours[colourSequence[01][0]]}" d="m201.9 43.9-8 8 4.5 4.5 8-8 5.2-9.8z"></path>
-								<path fill="${colours[colourSequence[02][0]]}" d="M236.8 121.8h-11.3v6.4h11.3l10.6-3.2z"/>
-								<path fill="${colours[colourSequence[03][0]]}" d="m206.4 201.6-8-8-4.5 4.5 8 8 9.8 5.3z"/>
-								<path fill="${colours[colourSequence[04][0]]}" d="M128.4 236.5v-11.3h-6.3v11.3l3.1 10.7z"/>
-								<path fill="${colours[colourSequence[05][0]]}" d="m48.6 206.1 8-8-4.5-4.4-8 8-5.3 9.7z"/>
-								<path fill="${colours[colourSequence[06][0]]}" d="M13.7 128.2H25v-6.3H13.7L3 125z"></path>
-								<path fill="${colours[colourSequence[07][0]]}" d="m44.1 48.4 8 8 4.5-4.5-8-8-9.8-5.3z"></path>
-								<path fill="${colours[colourSequence[08][0]]}" d="M122 45v6.6c1.1 1 5.5 1 6.4 0V45l-3.2-9.3z"></path>
-								<path fill="${colours[colourSequence[09][0]]}" d="m179.6 66.2-4.7 4.7c0 1.4 3.1 4.5 4.5 4.5l4.7-4.7 4.3-8.8z"></path>
-								<path fill="${colours[colourSequence[10][0]]}" d="M205.2 121.8h-6.6c-1 1-1 5.5 0 6.4h6.6l9.3-3.2z"></path>
+								<path fill="${colours[colourSequence[0][0]]}" d="M122 13.5v11.3h6.4V13.5l-3.2-10.7z"></path>
+								<path fill="${colours[colourSequence[1][0]]}" d="m201.9 43.9-8 8 4.5 4.5 8-8 5.2-9.8z"></path>
+								<path fill="${colours[colourSequence[2][0]]}" d="M236.8 121.8h-11.3v6.4h11.3l10.6-3.2z"/>
+								<path fill="${colours[colourSequence[3][0]]}" d="m206.4 201.6-8-8-4.5 4.5 8 8 9.8 5.3z"/>
+								<path fill="${colours[colourSequence[4][0]]}" d="M128.4 236.5v-11.3h-6.3v11.3l3.1 10.7z"/>
+								<path fill="${colours[colourSequence[5][0]]}" d="m48.6 206.1 8-8-4.5-4.4-8 8-5.3 9.7z"/>
+								<path fill="${colours[colourSequence[6][0]]}" d="M13.7 128.2H25v-6.3H13.7L3 125z"></path>
+								<path fill="${colours[colourSequence[7][0]]}" d="m44.1 48.4 8 8 4.5-4.5-8-8-9.8-5.3z"></path>
+								<path fill="${colours[colourSequence[8][0]]}" d="M122 45v6.6c1.1 1 5.5 1 6.4 0V45l-3.2-9.3z"></path>
+								<path fill="${colours[colourSequence[9][0]]}" d="m179.6 66.2-4.7 4.7c0 1.4 3.1 4.5 4.5 4.5l4.7-4.7 4.3-8.8z"></path>
 								<path fill="${colours[colourSequence[11][0]]}" d="m184 179.3-4.6-4.6c-1.4 0-4.6 3-4.5 4.5l4.7 4.6 8.8 4.3z"></path>
 								<path fill="${colours[colourSequence[12][0]]}" d="M128.4 205v-6.6c-1-1-5.4-1-6.3 0v6.6l3.1 9.3z"></path>
 								<path fill="${colours[colourSequence[13][0]]}" d="m71 183.8 4.6-4.7c0-1.4-3.1-4.5-4.5-4.4l-4.7 4.6-4.3 8.8z"></path>
@@ -13696,9 +13695,9 @@ let parseData = [
 		loggingTag: "Matrix Mapping",
 		matches: [
 			{
-				regex: /The chosen colour sets are: (.+)\./,
+				regex: /The chosen (colourblind )?colour sets are: (.+)\./,
 				handler: function (matches, module) {
-					let colourData = matches[1];
+					let colourData = matches[2];
 					let colours = colourData.split("}, {");
 					for (let i = 0; i < colours.length; i++) {
 						colours[i] = colours[i].replace(/[{}]/, "").toLowerCase().split("), ");
@@ -13706,7 +13705,12 @@ let parseData = [
 							colours[i][j] += ")";
 						}
 					}
-					module.Colours = colours;
+
+					if (matches[1] === undefined) {
+						module.Colours = colours;
+					} else {
+						module.ColourblindColours = colours;
+					}
 					return true;
 				}
 			},
@@ -13718,7 +13722,7 @@ let parseData = [
 						puzzleData[i] = puzzleData[i].split("/");
 					}
 
-					module.convertedModuleColours = [[], []];
+					module.ConvertedModuleColours = [[], []];
 					for (let i = 0; i < module.Colours.length; i++) {
 						for (let j = 0; j < module.Colours[i].length; j++) {
 							let split = module.Colours[i][j].split(", ");
@@ -13726,20 +13730,55 @@ let parseData = [
 							r = Math.floor(parseFloat(split[0].match(regex)) * 255);
 							g = Math.floor(parseFloat(split[1].match(regex)) * 255);
 							b = Math.floor(parseFloat(split[2].match(regex)) * 255);
-							module.convertedModuleColours[i].push(`rgb(${r}, ${g}, ${b})`);
+							module.ConvertedModuleColours[i].push(`rgb(${r}, ${g}, ${b})`);
 						}
 					}
 
-					let svg = `<svg class='matrix-mapping-displayed' width="630" height="320" viewbox="-30 135 600 100">`;
+					module.ConvertedModuleColourblindColours = [[], []];
+					for (let i = 0; i < module.ColourblindColours.length; i++) {
+						for (let j = 0; j < module.ColourblindColours[i].length; j++) {
+							let split = module.ColourblindColours[i][j].split(", ");
+							let regex = /\d.\d{3}/;
+							r = Math.floor(parseFloat(split[0].match(regex)) * 255);
+							g = Math.floor(parseFloat(split[1].match(regex)) * 255);
+							b = Math.floor(parseFloat(split[2].match(regex)) * 255);
+							module.ConvertedModuleColourblindColours[i].push(`rgb(${r}, ${g}, ${b})`);
+						}
+					}
 
+					let svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+					svg.classList.add('matrix-mapping-displayed');
+					svg.setAttribute('viewBox', '-45 135 600 100');
+					svg.setAttribute('width', '630');
+					svg.setAttribute('height', '320');
+
+					module.Constructions = [``, ``];
 					for (let i = 0; i < puzzleData.length; i++) {
 						for (let j = 0; j < puzzleData[i].length; j++) {
 							for (let k = 0; k < puzzleData[i][j].length; k++) {
-								svg += `<rect transform="rotate(45)" x="${300 * i + 95 * (1 - i) + 30 * k + 37}" y="${30 * j + 37 - 285 * i - 80 * (1 - i)}" width="30" height="30" style="fill:${module.convertedModuleColours[i][parseInt(puzzleData[i][j][k]) - 1]}" />`
+								module.Constructions[0] += `<rect transform="rotate(45)" x="${300 * i + 95 * (1 - i) + 30 * k + 37}" y="${30 * j + 37 - 285 * i - 80 * (1 - i)}" width="30" height="30" style="fill:${module.ConvertedModuleColours[i][parseInt(puzzleData[i][j][k]) - 1]}" />`
+								module.Constructions[1] += `<rect transform="rotate(45)" x="${300 * i + 95 * (1 - i) + 30 * k + 37}" y="${30 * j + 37 - 285 * i - 80 * (1 - i)}" width="30" height="30" style="fill:${module.ConvertedModuleColourblindColours[i][parseInt(puzzleData[i][j][k]) - 1]}" />`
 							}
 						}
 					}
-					module.push({ label: "The grids shown on the module: ", obj: svg });
+
+					module.setGrids = function(colourblind) {
+						if (!colourblind) {
+							module[1].obj.innerHTML = module.Constructions[0];
+							module[2].obj.innerHTML = module.Solutions[0];
+						} else {
+							module[1].obj.innerHTML = module.Constructions[1];
+							module[2].obj.innerHTML = module.Solutions[1];
+						}
+					};
+					
+					let cbCheckbox = document.createElement('input');
+					cbCheckbox.type = 'checkbox';
+					cbCheckbox.addEventListener('change', (event) => {
+						module.setGrids(event.target.checked);
+					});
+					module.push({ label: 'Colourblind mode:', obj: cbCheckbox });
+					module.push({ label: 'The grids shown on the module:', obj: svg });
 					return true;
 				}
 			},
@@ -13749,34 +13788,44 @@ let parseData = [
 					let solutionData = matches[1].split("/");
 					let solutionColours = ["rgb(191, 191, 191)", "rgb(63, 63, 63)", "rgb(176, 11, 30)"];
 
-					let svg = `<svg class='matrix-mapping-solution' viewbox="0 0 200 200">`;
+					let svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+					svg.classList.add('matrix-mapping-solution');
+					svg.setAttribute('viewBox', '0 0 200 200');
 
+					module.Solutions = [``, ``];
 					for (let i = 0; i < solutionData.length + 1; i++) {
 						if (i == 0) {
-							let rect = `<rect class='tile' x="30" y="30" width="27" height="27"/>`;
+							module.Solutions[0] += `<rect class='tile' x="30" y="30" width="27" height="27"/>`;
+							module.Solutions[1] += `<rect class='tile' x="30" y="30" width="27" height="27"/>`;
 							for (let j = 0; j < solutionData.length; j++) {
-								rect += `<rect class='tile' x="${60 + 30 * j}" y="30" width="27" height="27" style="fill:${module.convertedModuleColours[1][j]}" />`
+								module.Solutions[0] += `<rect class='tile' x="${60 + 30 * j}" y="30" width="27" height="27" style="fill:${module.ConvertedModuleColours[1][j]}" />`
+								module.Solutions[1] += `<rect class='tile' x="${60 + 30 * j}" y="30" width="27" height="27" style="fill:${module.ConvertedModuleColourblindColours[1][j]}" />`
 							}
-							svg += rect
 						} else {
-							let rect = ``;
 							for (let j = 0; j < solutionData.length; j++) {
 								for (let k = 0; k < solutionData.length + 1; k++) {
 									if (k == 0) {
-										rect += `<rect class='tile' x="30" y="${60 + 30 * j}" width="27" height="27" style="fill:${module.convertedModuleColours[0][j]}" />`;
+										module.Solutions[0] += `<rect class='tile' x="30" y="${60 + 30 * j}" width="27" height="27" style="fill:${module.ConvertedModuleColours[0][j]}" />`;
+										module.Solutions[1] += `<rect class='tile' x="30" y="${60 + 30 * j}" width="27" height="27" style="fill:${module.ConvertedModuleColourblindColours[0][j]}" />`;
 									} else {
-										rect += `<rect class='tile' x="${30 + 30 * k}" y="${30 + 30 * (j + 1)}" width="27" height="27" style="fill:${solutionColours["10-".indexOf(solutionData[j][k - 1])]}" />`
+										let solCell = `<rect class='tile' x="${30 + 30 * k}" y="${30 + 30 * (j + 1)}" width="27" height="27" style="fill:${solutionColours["10-".indexOf(solutionData[j][k - 1])]}" />`
+
+										module.Solutions[0] += solCell;
+										module.Solutions[1] += solCell;
 									}
 									if (solutionData[j][k - 1] == "-") {
-										rect += `<path class='tile empty' d="M ${30 + 30 * k},${30 + 30 * (j + 1)} ${30 + 30 * k + 27},${30 + 30 * (j + 1) + 27} M ${30 + 30 * k + 27},${30 + 30 * (j + 1)} ${30 + 30 * k},${30 + 30 * (j + 1) + 27}" />`
+										let empCell = `<path class='tile empty' d="M ${30 + 30 * k},${30 + 30 * (j + 1)} ${30 + 30 * k + 27},${30 + 30 * (j + 1) + 27} M ${30 + 30 * k + 27},${30 + 30 * (j + 1)} ${30 + 30 * k},${30 + 30 * (j + 1) + 27}" />`;
+										
+										module.Solutions[0] += empCell;
+										module.Solutions[1] += empCell;
 									}
 								}
 							}
-							svg += rect
 						}
 					}
-					module.push({ label: "The solution: ", obj: svg });
-					module.push({ label: "Further logging on this module in the form of x-y is in row-column format with respect to the solution table, 1-indexed." })
+					module.push({ label: 'The solution:', obj: svg });
+					module.setGrids(false);
+					module.push({ label: 'Further logging on this module in the form of x-y is in row-column format with respect to the solution table, 1-indexed.' });
 					return true;
 				}
 			},
