@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="initial-scale=1">
+    <title>Chromatic Flux — Keep Talking and Nobody Explodes Module</title>
+    <link rel="stylesheet" type="text/css" href="css/font.css">
+    <link rel="stylesheet" type="text/css" href="css/normalize.css">
+    <link rel="stylesheet" type="text/css" href="css/main.css">
+    <script src="js/ktane-utils.js"></script>
+    <script src="js/jquery.3.7.0.min.js"></script>
+    <script src="js/ruleseed.js"></script>
+    
+    <style>
+        table {
+            margin: 1em auto;
+            border: none;
+        }
+
+        .page-footer::before { content: 'Page '; }
+        .page-footer::after { content: ' of 4'; }
+
+        text.big { font-size: 11px; }
+        text.small { font-size: 6px; }
+        
+        .warning {
+            color: #C00;
+            font-weight: bold;
+            font-size: 0.85em;
+            border: 1px solid #C00;
+            padding: 0.3em;
+            margin: 0.6em 0;
+        }
+        
+        .controls-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1em;
+        }
+
+        .controls-container table {
+            margin: 1em 0;
+        }
+        
+        .dark svg {
+            stroke: #DDD;
+        }
+        
+        .diagram-numbers {
+            fill: #000;
+            font-family: Special Elite;
+            text-anchor: middle;
+            stroke-width: 1;
+        }
+        
+        .dark .diagram-numbers {
+            fill: #DDD;
+            stroke: #DDD;
+        }
+
+        .refined-ember { color: #E84F4F; }
+        .liquidated-oxygen { color: #4868E8; }
+        .carbonated-phosphorus { color: #35B843; }
+        .combusted-chlorophyll { color: #90CD93; }
+        .rinsed-solvant { color: #A8A29A; }
+        .crystallized-steam { color: #D04FE7; }
+        .amalgamated-antimatter { color: #808080; }
+        .dehydrated-nitrogen { color: #42BBAA; }
+        .condensed-antifreeze { color: #FF8A88; }
+        .distilled-electricity { color: #C4B51D; }
+        .irrigated-foam { color: #8383DD; }
+    </style>
+    <script>
+        let originalRecipes = null;
+        let originalLiquids = null;
+
+        function CacheOriginalTables() {
+            if (originalRecipes === null) {
+                originalRecipes = Array.from(
+                    document.querySelectorAll("#recipe-table tr")
+                ).map(row => row.cloneNode(true));
+
+                originalLiquids = Array.from(
+                    document.querySelectorAll("#liquid-table tr")
+                ).map(row => row.cloneNode(true));
+            }
+        }
+
+        function setDefaultRules(rnd) {
+            CacheOriginalTables();
+
+            const recipeTable = document.getElementById("recipe-table");
+            const liquidTable = document.getElementById("liquid-table");
+
+            recipeTable.innerHTML = "";
+            liquidTable.innerHTML = "";
+
+            originalRecipes.forEach(row =>
+                recipeTable.appendChild(row.cloneNode(true))
+            );
+
+            originalLiquids.forEach(row =>
+                liquidTable.appendChild(row.cloneNode(true))
+            );
+        }
+
+        function setRules(rnd) {
+            CacheOriginalTables();
+
+            const recipeTable = document.getElementById("recipe-table");
+            const liquidTable = document.getElementById("liquid-table");
+
+            // Copy the original rows.
+            let recipes = originalRecipes.map(row => row.cloneNode(true));
+            let liquids = originalLiquids.map(row => row.cloneNode(true));
+
+            // Extract the cells that should be shuffled.
+            let recipeContents = recipes.map(row => [
+                row.cells[1].cloneNode(true),
+                row.cells[2].cloneNode(true)
+            ]);
+
+            let liquidContents = liquids.map(row =>
+                row.cells[1].cloneNode(true)
+            );
+
+            // Shuffle recipe contents together.
+            rnd.shuffleFisherYates(recipeContents);
+
+            // Shuffle liquid names.
+            rnd.shuffleFisherYates(liquidContents);
+
+            // Restore the fixed number columns and replace other cells.
+            let volumes = [30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80];
+
+            rnd.shuffleFisherYates(volumes);
+
+            recipes.forEach((row, i) => {
+                row.replaceChild(recipeContents[i][0], row.cells[1]);
+                row.replaceChild(recipeContents[i][1], row.cells[2]);
+
+                row.cells[2].textContent = volumes[i] + "%";
+            });
+
+            liquids.forEach((row, i) => {
+                row.replaceChild(liquidContents[i], row.cells[1]);
+            });
+
+            // Display the results.
+            recipeTable.innerHTML = "";
+            liquidTable.innerHTML = "";
+
+            recipes.forEach(row => recipeTable.appendChild(row));
+            liquids.forEach(row => liquidTable.appendChild(row));
+        }
+    </script>
+
+</head>
+
+<body>
+<div class="section">
+
+    <div class="page page-bg-01">
+        <div class="page-header">
+            <span class="page-header-doc-title">Keep Talking and Nobody Explodes Mod</span>
+            <span class="page-header-section-title">Chromatic Flux</span>
+        </div>
+
+        <div class="page-content">
+            <img src="img/Component/Chromatic Flux.svg" class="diagram">
+
+            <h2>On the Subject of Chromatic Flux</h2>
+            <p class="flavour-text">The solution is clear, I just can't shake the feeling I'm about to explode.</p>
+
+            <p>Prepare the correct mixture using the available liquids and dispense it completely.</p>
+
+            <p>Both the composition and total volume must be correct.</p>
+
+            <h3>Controls</h3>
+            <div class="controls-container">
+                
+            <svg xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 148 230"
+                width="148"
+                height="230"
+                fill="none"
+                stroke="#000"
+                stroke-width="2">
+
+            <rect x="4.5" y="4.5" stroke-width="1"
+                    width="138" height="222"/>
+
+            <rect x="22" y="20"
+                    width="60" height="26"/>
+            <rect x="52" y="26"
+                    width="24" height="14"/>
+
+            <rect x="22" y="54"
+                    width="60" height="26"/>
+            <rect x="52" y="60"
+                    width="24" height="14"/>
+
+            <path stroke-width="2"
+                    d="M34.87 104.95
+                        C37.42 97.58 39.96 90.06 47.49 87.58
+                        C55.01 85.1 63.25 88.38 66.96 95.35
+                        C70.67 102.31 68.78 110.92 62.49 115.72
+                        C56.2 120.52 50.69 118.84 40.91 117.24
+                        L30.83 115.88 Z"/>
+
+            <path stroke-width="2"
+                d="M30.05 177.79
+                    C31.56 173.85 29.26 170.9 32.57 167.91
+                    C34.9 165.75 39.07 166.23 42.28 164.19
+                    C45.71 162.23 47.69 159.46 51.9 159.63
+                    C55.95 159.79 58.16 163.46 61.83 164.31
+                    C65.23 165.35 68.75 165.11 71.32 167.36
+                    C73.56 169.46 73.25 174.44 74.66 176.7
+                    C76.46 179.58 79.47 182.19 79.66 185.64
+                    C79.85 189.18 75.3 192.67 75.1 195.06
+                    C74.91 197.45 75.35 201.46 72.36 204.74
+                    C69.11 208.31 64.63 207.15 62.06 208.78
+                    C59.43 210.44 57.61 213.97 52.93 213.66
+                    C50.59 213.51 47.25 211.24 44.25 209.47
+                    C41.26 207.7 37.35 209.1 33.77 205.4
+                    C30.56 202.63 32.42 200.93 30.85 197.38
+                    C29.34 193.99 26.86 191.92 26.2 189.4
+                    C24.88 184.37 27.67 184 30.05 177.79 Z"/>
+
+            <path d="M51 189
+                    L49 186
+                    L51 183
+                    L54 183
+                    L56 186
+                    L54 189 Z"/>
+
+            <g stroke-width="1.5">
+                <circle cx="115.07" cy="32" r="15.12"/>
+                <circle cx="115.07" cy="66" r="15.12"/>
+                <circle cx="115.07" cy="102" r="15.12"/>
+                <circle cx="115.07" cy="186" r="15.12"/>
+            </g>
+
+            <g class="diagram-numbers" font-size="28">
+                <text x="115" y="41">1</text>
+                <text x="115" y="75">2</text>
+                <text x="115" y="111">3</text>
+                <text x="115" y="195">4</text>
+            </g>
+
+            <g stroke-width="2">
+                <path d="M65.88 32.97 H99.23"/>
+                <path d="M65.58 66.44 H100.1"/>
+                <path d="M65.58 102.44 H100.1"/>
+                <path d="M65.58 186.44 H100.1"/>
+            </g>
+
+            <g fill="#000">
+                <circle cx="65.06" cy="33" r="1"/>
+                <circle cx="64.77" cy="66.46" r="1"/>
+                <circle cx="64.77" cy="102.46" r="1"/>
+                <circle cx="64.77" cy="186.46" r="1"/>
+            </g>
+
+            </svg>
+                
+                <table>
+                    <tr>
+                        <th>Control</th>
+                        <th>Function</th>
+                    </tr>
+                    <tr>
+                        <td>1 - INPUT</td>
+                        <td>Enables liquid intake.</td>
+                    </tr>
+                    <tr>
+                        <td>2 - OUTPUT</td>
+                        <td>Enables liquid discharge.</td>
+                    </tr>
+                    <tr>
+                        <td>3 - DIAL</td>
+                        <td>Selects the liquid.</td>
+                    </tr>
+                    <tr>
+                        <td>4 - VALVE</td>
+                        <td>Opens or closes liquid flow.</td>
+                    </tr>
+                </table>
+            </div>
+
+            <h3>Liquid Selection</h3>
+
+            <p>The dial determines which liquid enters the vial when INPUT is enabled and the valve is open.</p>
+
+            <div class="controls-container">
+            
+                <svg xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 100 94"
+                    width="100"
+                    height="100"
+                    fill="none"
+                    stroke="#000"
+                    stroke-width="1">
+
+                <rect x="2" y="2"
+                        width="94" height="85"/>
+
+                <path stroke-width="2.15"
+                        d="M32.8 29.27
+                            C35.35 21.9 37.89 14.38 45.42 11.9
+                            C52.94 9.42 59.18 12.7 64.89 19.66
+                            C68.6 26.63 66.71 35.24 60.42 40.03
+                            C54.13 44.83 48.62 43.16 38.84 41.55
+                            L28.76 40.2 Z"/>
+                    <g class="diagram-numbers" font-size="24">
+
+                    <text x="14" y="54">1</text>
+                    <text x="34" y="76">2</text>
+                    <text x="64" y="76">3</text>
+                    <text x="84" y="54">4</text>
+
+                </g>
+
+                </svg>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Dial Position</th>
+                            <th>Liquid</th>
+                        </tr>
+                    </thead>
+                    <tbody id="liquid-table">
+                        <tr>
+                            <td>1</td>
+                            <td><span class="liquidated-oxygen">Liquidated Oxygen</span></td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td><span class="refined-ember">Refined Ember</span></td>
+                        </tr>
+                        <tr>
+                            <td>3</td>
+                            <td><span class="carbonated-phosphorus">Carbonated Phosphorus</span></td>
+                        </tr>
+                        <tr>
+                            <td>4</td>
+                            <td><span class="rinsed-solvant">Rinsed Solvant</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="page-footer relative-footer">1</div>
+    </div>
+
+    <div class="page page-bg-02">
+        <div class="page-header">
+            <span class="page-header-doc-title">Keep Talking and Nobody Explodes Mod</span>
+            <span class="page-header-section-title">Chromatic Flux</span>
+        </div>
+
+        <div class="page-content">
+            <h3>Determining the Recipe</h3>
+
+            <ol>
+                <li>Locate the bomb's serial number.</li>
+                <li>Take its last digit.</li>
+                <li>
+                    Consult the Recipe Table to determine the target liquid
+                    and required volume.
+                </li>
+                <li>
+                    Consult the Mixing Table to determine the required
+                    proportions.
+                </li>
+                <li>Apply any applicable modifiers.</li>
+            </ol>
+
+            <h3>Recipe Table</h3>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Digit</th>
+                        <th>Target Liquid</th>
+                        <th>Volume</th>
+                    </tr>
+                </thead>
+                <tbody id="recipe-table">
+                    <tr>
+                        <td>0</td>
+                        <td><span class="crystallized-steam">Crystallized Steam</span></td>
+                        <td>30%</td>
+                    </tr>
+                    <tr>
+                        <td>1</td>
+                        <td><span class="distilled-electricity">Distilled Electricity</span></td>
+                        <td>50%</td>
+                    </tr>
+                    <tr>
+                        <td>2</td>
+                        <td><span class="carbonated-phosphorus">Carbonated Phosphorus</span></td>
+                        <td>75%</td>
+                    </tr>
+                    <tr>
+                        <td>3</td>
+                        <td><span class="amalgamated-antimatter">Amalgamated Antimatter</span></td>
+                        <td>30%</td>
+                    </tr>
+                    <tr>
+                        <td>4</td>
+                        <td><span class="dehydrated-nitrogen">Dehydrated Nitrogen</span></td>
+                        <td>70%</td>
+                    </tr>
+                    <tr>
+                        <td>5</td>
+                        <td><span class="condensed-antifreeze">Condensed Antifreeze</span></td>
+                        <td>50%</td>
+                    </tr>
+                    <tr>
+                        <td>6</td>
+                        <td><span class="refined-ember">Refined Ember</span></td>
+                        <td>70%</td>
+                    </tr>
+                    <tr>
+                        <td>7</td>
+                        <td><span class="liquidated-oxygen">Liquidated Oxygen</span></td>
+                        <td>80%</td>
+                    </tr>
+                    <tr>
+                        <td>8</td>
+                        <td><span class="combusted-chlorophyll">Combusted Chlorophyll</span></td>
+                        <td>60%</td>
+                    </tr>
+                    <tr>
+                        <td>9</td>
+                        <td><span class="irrigated-foam">Irrigated Foam</span></td>
+                        <td>65%</td>
+                    </tr>
+                </tbody>
+            </table>
+            <p> Volume adjustments are percentage points, not percentages of the original volume. </p>
+                
+            <ul>
+                <li>
+                    If the bomb has a year of manufacture, use its last digit instead of the last digit of the serial number.
+                </li>
+                <li>
+                    If the bomb's voltage is known and greater than 8.5V, add 2 to the digit.
+                </li>
+                <li>
+                    Otherwise, if the bomb's voltage is greater than 1.5V, add 1 to the digit
+                </li>
+                <li>
+                    If the number you get is higher than 9, subtract 9 from it.
+                </li>
+            </ul>
+        </div>
+
+        <div class="page-footer relative-footer">2</div>
+    </div>
+
+    <div class="page page-bg-03">
+        <div class="page-header">
+            <span class="page-header-doc-title">Keep Talking and Nobody Explodes Mod</span>
+            <span class="page-header-section-title">Chromatic Flux</span>
+        </div>
+
+        <div class="page-content">
+            <h3>Mixing Table</h3>
+
+            <p>The following percentages indicate the proportion of each liquid in the final mixture.</p>
+
+            <table>
+                <tr>
+                    <th>Target</th>
+                    <th><span class="refined-ember">Refined Ember</span></th>
+                    <th><span class="carbonated-phosphorus">Carbonated Phosphorus</span></th>
+                    <th><span class="liquidated-oxygen">Liquidated Oxygen</span></th>
+                    <th><span class="rinsed-solvant">Rinsed Solvant</span></th>
+                </tr>
+                <tr>
+                    <td><span class="crystallized-steam">Crystallized Steam</span></td>
+                    <td>50%</td>
+                    <td>–</td>
+                    <td>50%</td>
+                    <td>–</td>
+                </tr>
+                <tr style="height: 3em;">
+                    <td><span class="irrigated-foam">Irrigated Foam</span></td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>50%</td>
+                    <td>50%</td>
+                </tr>
+                <tr>
+                    <td><span class="carbonated-phosphorus">Carbonated Phosphorus</span></td>
+                    <td>–</td>
+                    <td>100%</td>
+                    <td>–</td>
+                    <td>–</td>
+                </tr>
+                <tr>
+                    <td><span class="amalgamated-antimatter">Amalgamated Antimatter</span></td>
+                    <td>30%</td>
+                    <td>30%</td>
+                    <td>30%</td>
+                    <td>10%</td>
+                </tr>
+                <tr>
+                    <td><span class="dehydrated-nitrogen">Dehydrated Nitrogen</span></td>
+                    <td>–</td>
+                    <td>50%</td>
+                    <td>50%</td>
+                    <td>–</td>
+                </tr>
+                <tr>
+                    <td><span class="combusted-chlorophyll">Combusted Chlorophyll</span></td>
+                    <td>–</td>
+                    <td>50%</td>
+                    <td>-</td>
+                    <td>50%</td>
+                </tr>
+                <tr>
+                    <td><span class="condensed-antifreeze">Condensed Antifreeze</span></td>
+                    <td>50%</td>
+                    <td>–</td>
+                    <td>–</td>
+                    <td>50%</td>
+                </tr>
+                <tr>
+                    <td><span class="distilled-electricity">Distilled Electricity</span></td>
+                    <td>50%</td>
+                    <td>50%</td>
+                    <td>–</td>
+                    <td>–</td>
+                </tr>
+                <tr style="height: 3em;">
+                    <td><span class="refined-ember">Refined Ember</span></td>
+                    <td>100%</td>
+                    <td>–</td>
+                    <td>–</td>
+                    <td>–</td>
+                </tr>
+                <tr>
+                    <td><span class="liquidated-oxygen">Liquidated Oxygen</span></td>
+                    <td>–</td>
+                    <td>–</td>
+                    <td>100%</td>
+                    <td>–</td>
+                </tr>
+            </table>    
+        </div>
+
+        <div class="page-footer relative-footer">3</div>
+    </div>
+    
+    <div class="page page-bg-04">
+        <div class="page-header">
+            <span class="page-header-doc-title">Keep Talking and Nobody Explodes Mod</span>
+            <span class="page-header-section-title">Chromatic Flux</span>
+        </div>
+
+        <div class="page-content">
+            <h3>Modifiers</h3>
+
+            <p>Apply the following rules to the required total volume:</p>
+
+            <ul>
+                <li>
+                    If the bomb has at least one lit indicator, add 10% to the
+                    target volume.
+                </li>
+                <li>
+                    If the bomb has no unlit indicators, decrease the required
+                    volume by 10%.
+                </li>
+                <li>
+                    If the bomb has a Parallel Port, swap
+                    <span class="refined-ember">Refined Ember</span>
+                    and
+                    <span class="carbonated-phosphorus">Carbonated Phosphorus</span>
+                    in the dial positions.
+                </li>
+                <li>
+                    If the bomb has at least one battery, swap
+                    <span class="liquidated-oxygen">Liquidated Oxygen</span>
+                    and
+                    <span class="rinsed-solvant">Rinsed Solvant</span>
+                    in the dial positions.
+                </li>
+            </ul>
+
+            <h4>Filling</h4>
+
+            <ol>
+                <li>Enable INPUT.</li>
+                <li>Select the desired liquid using the dial.</li>
+                <li>Open the valve to allow liquid into the vial.</li>
+                <li>Close the valve when the desired amount has been added.</li>
+                <li>Repeat for each required liquid.</li>
+            </ol>
+
+            <p class="warning">Opening the valve while both INPUT and OUTPUT are enabled or filling beyond the vial's maximum capacity causes a strike.</p>
+
+            <h4>Mixing</h4>
+
+            <ol>
+                <li>Shake the bomb to mix the contents.</li>
+                <li>The liquid will gradually change color to represent the current mixture.</li>
+                <li>The result mixture depends on the proportions of the liquids present.</li>
+                <li>Adding more liquid changes the resulting mixture. Shake again to observe the updated mixture.</li>
+            </ol>
+
+            <h4>Submission</h4>
+
+            <p>Once the required mixture and volume have been prepared:</p>
+
+            <ol>
+                <li>Disable INPUT.</li>
+                <li>Enable OUTPUT.</li>
+                <li>Open the valve.</li>
+            </ol>
+
+            <p>The vial will begin draining; The mixture is evaluated when the vial becomes completely empty. A correct mixture solves the module.</p>
+
+            <p class="warning">Once draining begins for submission, the mixture cannot be recovered. Do not stop it. An incorrect composition or total volume causes a strike.</p>
+        </div>
+
+        <div class="page-footer relative-footer">4</div>
+    </div>
+
+</div>
+</body>
+</html>
