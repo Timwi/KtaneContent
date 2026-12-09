@@ -55,7 +55,7 @@
         }
         .selected {background-color: black !important; color: white;}
         .changed {background-color: #fbb;}
-        button:hover , .plugboard:hover {
+        button:hover {
             background-color: black;
             color: white;
         }
@@ -379,7 +379,7 @@
                 <td class="reflectorB">P</td>
                 <td class="reflectorB">M</td>
             </tr>
-            <tr><td class="empty" colspan="28" style="text-align: center;">Auto-turn: <input class="auto-turn-checkbox" type="checkbox"></td></tr>
+            <tr><td class="empty" colspan="28" style="text-align: center;">Auto-turn: <input class="auto-turn-checkbox" type="checkbox"> Letter switching: <input class ="letter-switching-checkbox" type="checkbox"></td></tr>
         </table>
     </div>
             <div class="page-footer relative-footer">Page 1 of 7</div>
@@ -470,7 +470,7 @@
         <p>For this, you’re going to need the encrypted word you got from step 2, and the words on the middle and bottom screens on page 1, and the letters on the 2 buttons.</p>
         <p>The middle and bottom screens will be used to make 2 keys.</p>
         <p>Using the middle screen word, removing any duplicate letters, removing all 2nd or more occurrences. Take the entire alphabet and remove all the letters shown in this word.</p>
-        <p>If alphabetic position (A = 1,B = 2...Z = 26) of the first letter of the serial number is odd, put the alphabet at the end of the word.<br>Otherwise, put the alphabet in front of the word.</p>
+        <p>If the alphabetic position (A = 1,B = 2...Z = 26) of the first letter of the serial number is odd, put the alphabet at the end of the word.<br>Otherwise, put the alphabet in front of the word.</p>
         <p>This will be known as Key A.</p>
         </div>
             <div class="page-footer relative-footer">Page 4 of 7</div>
@@ -484,7 +484,7 @@
             <div class="page-content">
 
         <p>Using the bottom screen word, removing any duplicate letters, removing all 2nd or more occurrences. Take the entire alphabet and remove all the letters shown in this word.</p>
-        <p>If alphabetic position (A = 1,B = 2...Z = 26) of the last letter of the serial number is even, put the alphabet at the end of the word.<br>Otherwise, put the alphabet in front of the word.</p>
+        <p>If the alphabetic position (A = 1,B = 2...Z = 26) of the last letter of the serial number is even, put the alphabet at the end of the word.<br>Otherwise, put the alphabet in front of the word.</p>
         <p>This will be known as Key B.</p>
         <p>The letter shown on the left button above the page number/submit button is the letter that will be replaced by a #, then add the letter at the end in Key A. Do the same with the right button and Key B. If it’s a #, place the # at the end.</p>
         <p>Split Key A and B into 3 equal rows of 9 letters, left to right, top to bottom.</p>
@@ -755,37 +755,69 @@
             };
             UpdateInteractive();
 
-            // NOTE: plugs are 1-indexed for whatever reason
             const plugboard = document.querySelectorAll(".interactive tr")[0];
             const plugs = plugboard.querySelectorAll("td");
             plugs.forEach((cell, index) => {if (cell.textContent) {
                 cell.classList.add("plugboard"); 
+                cell.originalLetter = cell.textContent;
                 cell.addEventListener("click", () => {changePlugboard(index)});
-                cell.addEventListener("mouseenter", function() {}); 
-                cell.addEventListener("mouseleave", function() {});
+                cell.addEventListener("click", function(event) {
+                    if (localStorage.getItem("enigma-interactive-letter-switching") === "true" && (event.shiftKey || event.ctrlKey || event.altKey)) {
+                        event.stopImmediatePropagation();
+                    }
+                });
+                cell.addEventListener("mouseenter", function() {
+                    if (localStorage.getItem("enigma-interactive-letter-switching") == "true") {
+                        cell.style.backgroundColor = "black";
+                        cell.style.color = "white";
+                    }
+                });
+                cell.addEventListener("mouseleave", function() {
+                    cell.style.backgroundColor = "";
+                    cell.style.color = "";
+                });
             }});
-
             var selectedPos = null;
+            function updatePlugChanged(pos) {
+                plugs[pos].classList.toggle("changed", plugs[pos].textContent !== plugs[pos].originalLetter);
+            }
             function changePlugboard(pos) {
-                if (!selectedPos) {
+                if (localStorage.getItem("enigma-interactive-letter-switching") == "true")
+                {
+                    if (selectedPos === null) {
                     selectedPos = pos;
                     plugs[pos].classList.add("selected");
-                    plugs[pos].classList.add("changed");
-                } else {
+                    } 
+                    else if (selectedPos === pos) {
+                        plugs[pos].classList.remove("selected");
+                        selectedPos = null;
+                    } else {
                     const char1 = plugs[selectedPos].textContent;
                     const char2 = plugs[pos].textContent;
                     plugs[pos].textContent = char1;
                     plugs[selectedPos].textContent = char2;
                     plugs[selectedPos].classList.remove("selected");
                     plugs[pos].classList.add("changed");
+                    updatePlugChanged(selectedPos);
+                    updatePlugChanged(pos);
                     selectedPos = null;
+                    }                
                 }
             }
-
             $(function () {
                 $(".auto-turn-checkbox").on("change", function () {
                     localStorage.setItem("enigma-interactive-auto-turn", $(this).prop("checked"));
                 }).prop("checked", localStorage.getItem("enigma-interactive-auto-turn") == "true").change();
+            });
+            $(function () {
+                $(".letter-switching-checkbox").on("change", function () {
+                    localStorage.setItem("enigma-interactive-letter-switching", $(this).prop("checked"));
+                    plugs.forEach(cell => {
+                        if (cell.classList.contains("plugboard"))
+                            cell.classList.add("nohighlight");
+                        else cell.classList.remove("nohighlight");
+                    })
+                }).prop("checked", localStorage.getItem("enigma-interactive-letter-switching") == "true").change();
             });
         </script>
     </div>
