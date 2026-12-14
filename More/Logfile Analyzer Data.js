@@ -27807,6 +27807,9 @@ let parseData = [
 			},
 			{
 				regex: /Coordinates clicked/
+			},
+			{
+				regex: /Using rule seed:/
 			}
 		]
 	},
