@@ -7923,6 +7923,27 @@ let parseData = [
 		loggingTag: "Date Finder"
 	},
 	{
+		moduleID: "fireDiamondsModule",
+		loggingTag: "Fire Diamonds",
+		matches: [
+			{
+				regex: /<Stage (\d)> (.+)/,
+				handler: function (matches, module) {
+					if (matches[2].includes("substance")) {
+						module.currentDropdown = [`Stage ${matches[1]}`, []];
+						module.push(module.currentDropdown);
+					}
+					module.currentDropdown[1].push(matches[2]);
+					return true;
+				}
+			},
+			{
+				regex: /.+/,
+				handler: function (matches, module) { module.currentDropdown[1].push(matches[0]); }
+			}
+		]
+	},
+	{
 		displayName: "Fist Plate",
 		moduleID: "FistPlate",
 		loggingTag: "Fist Plate",
