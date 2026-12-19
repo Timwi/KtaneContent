@@ -900,6 +900,34 @@ let parseData = [
 		]
 	},
 	{
+		moduleID: "1x1x1RubiksCube",
+		loggingTag: "1x1x1 Rubik's Cube",
+		matches: [
+			{
+				regex: /Grid:/,
+				handler: function (matches, module) {
+					const grid = readLines(10).join("").replaceAll(" ", ""); 
+					console.log(grid);
+
+					const table = $("<table>").addClass("one-by-one-cube");
+					for (let row = 0; row < 10; row++) {
+						const tr = $('<tr>').appendTo(table);
+						for (let col = 0; col < 10; col++) {
+							const ix = row * 10 + col;
+							$('<td>')
+								.text(grid[ix])
+								.addClass(grid[ix])
+								.appendTo(tr);
+						}
+					}
+					module.push({ label: "Grid", obj: table });
+					return true;
+				}
+			},
+			{ regex: /.+/ }
+		]
+	},
+	{
 		moduleID: "2048",
 		loggingTag: "2048",
 		matches: [

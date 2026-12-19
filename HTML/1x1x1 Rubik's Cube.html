@@ -9,14 +9,182 @@
     <link rel="stylesheet" type="text/css" href="css/main.css">
     <script src="js/ktane-utils.js"></script>
     <script src="js/jquery.3.7.0.min.js"></script>
+    <script src="js/ruleseed.js"></script>
     <script>
-    $(function() {
+
+    let defaultRules = null;
+    let colorArr = ['green', 'blue', 'red', 'white', 'yellow', 'orange']
+    let faceArr = ['up', 'left', 'front', 'right', 'down']
+
+    function getDefaultRules()
+    {
+        if(defaultRules !== null) {
+            return;
+        }
+
+        defaultRules = {}
+
+        //rules
+        for(let ix = 0; ix < 30; ix++) {
+            const string = `rule-${colorArr[Math.floor(ix/5)]}-${faceArr[ix%5]}`;
+            defaultRules[string] = document.querySelector(`#${string}`).innerText;
+        }
+
+        //grid
+        for(let ix = 0; ix < 100; ix++) {
+            const string = `rule-grid-${ix}`;
+            defaultRules[string] = document.querySelector(`#${string}`).innerText;
+        }
+    }
+    function setDefaultRules()
+    {
+        getDefaultRules();
+
+        //rules
+        for(let ix = 0; ix < 30; ix++) {
+            const string = `rule-${colorArr[Math.floor(ix/5)]}-${faceArr[ix%5]}`;
+            document.querySelector(`#${string}`).innerText = defaultRules[string];
+        }
+
+        //grid
+        for(let ix = 0; ix < 100; ix++) {
+            const string = `rule-grid-${ix}`;
+            document.querySelector(`#${string}`).innerText = defaultRules[string];
+        }
+        setTableColor();
+    }
+    function setRules(rnd)
+    {
+        getDefaultRules();
+
+        //Rules
+        let operations = ["+","-","*","/"]
+        let edgework = [
+            "AA Batteries",
+            "D Batteries",
+            "Batteries",
+            "Battery Holders",
+            "Ports",
+            "Distinct Ports",
+            "Port Plates",
+            "Stereo RCA Ports",
+            "Serial Ports",
+            "DVI-D Ports",
+            "PS/2 Ports",
+            "Parallel Ports",
+            "RJ-45 Ports",
+            "Indicators",
+            "Lit Indicators",
+            "Unlit Indicators",
+            "Digits in Serial Number",
+            "Sum of Digits in Serial Number",
+            "Letters in Serial Number",
+            "Consonants in Serial Number",
+            "Vowels in Serial Number",
+            "Prime Digits in Serial Number",
+            "Digital Root of Serial Number",
+            "Modules",
+            "Needy Modules",
+            "Non-Needy Modules",
+            "Solved Modules",
+            "Unsolved Modules",
+            "2",
+            "4",
+            "8"
+        ]
+        for (let i = 0; i < 30; i++)
+        {
+            let rule = { 
+                operation: operations[rnd.nextMax(operations.length)], 
+                edgework: edgework[rnd.nextMax(edgework.length)]
+            }
+
+            const string = `#rule-${colorArr[Math.floor(i/5)]}-${faceArr[i%5]}`;
+            let span = document.querySelector(string);
+            span.innerText = `${rule.operation} ${rule.edgework}`;
+        }
+            
+        
+        //Grid
+        let colorOrder = ['R', 'O', 'Y', 'G', 'B', 'W']
+        let grid = [];
+        do
+        {
+            for (let ix = 0; ix < 100; ix++)
+            {
+                grid[ix] = colorOrder[rnd.nextMax(colorOrder.length)];
+            }
+        } while(DuplicateGridConfiguration(grid));
+
+        for (let ix = 0; ix < 100; ix++)
+        {
+            let span = document.querySelector(`#rule-grid-${ix}`).innerText = grid[ix];
+        }
+        setTableColor();
+    }
+    function DuplicateGridConfiguration(grid) {
+        let colorList = [];
+        const seen = new Set();
+        const occurrences = new Map();
+
+        console.log("A");
+        for (let row = 0; row < 10; row++) {
+            for (let col = 0; col < 10; col++) {
+                let topColor = grid[row * 10 + col];
+                let leftColor = grid[row * 10 + Modulo(col - 1, 10)];
+                let frontColor = grid[Modulo(row + 1, 10) * 10 + col];
+                let rightColor = grid[row * 10 + Modulo(col + 1, 10)];
+                let bottomColor = grid[Modulo(row + 2, 10) * 10 + col];
+                let backColor = grid[Modulo(row - 1, 10) * 10 + col];
+
+                let cubeColor = [
+                    topColor,
+                    leftColor,
+                    frontColor,
+                    rightColor,
+                    bottomColor,
+                    backColor
+                ];
+
+                colorList.push(cubeColor);
+
+                const key = JSON.stringify(cubeColor);
+                const entry = occurrences.get(key);
+                if (entry) {
+                    entry.positions.push({ row, col });
+                } else {
+                    occurrences.set(key, { colors: cubeColor, positions: [{ row, col }] });
+                }
+            }
+        }
+
+        let uniqueColors = new Set(colorList.map(colors => JSON.stringify(colors)));
+
+        const duplicates = Array.from(occurrences.values()).filter(
+            entry => entry.positions.length > 1
+        );
+
+
+        // console.log(duplicates);
+        // console.log(colorList);
+        // console.log(uniqueColors);
+
+
+        return uniqueColors.size !== colorList.length;
+    }
+        function Modulo(num, mod) {
+            return ((num % mod) + mod) % mod;
+    }
+
+    function setTableColor()
+    {
         const colourNames = { R: "red", O: "orange", Y: "yellow", G: "green", B: "blue", W: "white" };
         $(".colour-table td").each(function() {
             let cell = $(this);
+            cell.removeClass();
             cell.addClass(colourNames[cell.text()]);
         });
-    });
+    }
     </script>
     <style>
         .dark table, table {
@@ -72,7 +240,7 @@
                 <p>Sup you losers? It’s ya boi back with another challenge: setting the world record for solving the smallest Rubik’s Cube known to mankind! But you’re going to help me do it.</p>
 
                 <p>
-                    Find the starting location on the grid using the net digram with the up* face color being the starting cell (wrapping is allowed).
+                    Find the starting location on the grid using the net diagram with the up* face color being the starting cell (wrapping is allowed).
                 </p>
 
                 <svg xmlns="http://www.w3.org/2000/svg" class="centered-img" id="net" viewBox="0 0 47 62.31" text-anchor="middle" font-size="15">
@@ -89,18 +257,17 @@
                 </svg>
 
                 <p class="note">Note: The cube can be rotated before the start button is pressed. This will not change the initial answer.</p>
-
                 <table class="colour-table">
-                    <tr><td>G</td><td>Y</td><td>R</td><td>W</td><td>Y</td><td>W</td><td>Y</td><td>G</td><td>Y</td><td>R</td></tr>
-                    <tr><td>R</td><td>G</td><td>W</td><td>B</td><td>G</td><td>R</td><td>W</td><td>R</td><td>G</td><td>B</td></tr>
-                    <tr><td>B</td><td>O</td><td>G</td><td>Y</td><td>R</td><td>W</td><td>B</td><td>G</td><td>Y</td><td>O</td></tr>
-                    <tr><td>Y</td><td>B</td><td>W</td><td>R</td><td>B</td><td>Y</td><td>W</td><td>O</td><td>R</td><td>B</td></tr>
-                    <tr><td>R</td><td>W</td><td>B</td><td>Y</td><td>O</td><td>R</td><td>O</td><td>Y</td><td>B</td><td>G</td></tr>
-                    <tr><td>O</td><td>R</td><td>G</td><td>W</td><td>R</td><td>B</td><td>W</td><td>O</td><td>R</td><td>B</td></tr>
-                    <tr><td>B</td><td>G</td><td>R</td><td>B</td><td>Y</td><td>W</td><td>Y</td><td>B</td><td>G</td><td>W</td></tr>
-                    <tr><td>R</td><td>O</td><td>Y</td><td>G</td><td>W</td><td>B</td><td>R</td><td>Y</td><td>W</td><td>B</td></tr>
-                    <tr><td>O</td><td>W</td><td>O</td><td>W</td><td>G</td><td>R</td><td>G</td><td>B</td><td>R</td><td>W</td></tr>
-                    <tr><td>Y</td><td>G</td><td>Y</td><td>B</td><td>O</td><td>G</td><td>B</td><td>O</td><td>G</td><td>O</td></tr>
+                    <tr><td><span class="rule" id="rule-grid-0">G</span></td><td><span class="rule" id="rule-grid-1">Y</span></td><td><span class="rule" id="rule-grid-2">R</span></td><td><span class="rule" id="rule-grid-3">W</span></td><td><span class="rule" id="rule-grid-4">Y</span></td><td><span class="rule" id="rule-grid-5">W</span></td><td><span class="rule" id="rule-grid-6">Y</span></td><td><span class="rule" id="rule-grid-7">G</span></td><td><span class="rule" id="rule-grid-8">Y</span></td><td><span class="rule" id="rule-grid-9">R</span></td></tr>
+                    <tr><td><span class="rule" id="rule-grid-10">R</span></td><td><span class="rule" id="rule-grid-11">G</span></td><td><span class="rule" id="rule-grid-12">W</span></td><td><span class="rule" id="rule-grid-13">B</span></td><td><span class="rule" id="rule-grid-14">G</span></td><td><span class="rule" id="rule-grid-15">R</span></td><td><span class="rule" id="rule-grid-16">W</span></td><td><span class="rule" id="rule-grid-17">R</span></td><td><span class="rule" id="rule-grid-18">G</span></td><td><span class="rule" id="rule-grid-19">B</span></td></tr>
+                    <tr><td><span class="rule" id="rule-grid-20">B</span></td><td><span class="rule" id="rule-grid-21">O</span></td><td><span class="rule" id="rule-grid-22">G</span></td><td><span class="rule" id="rule-grid-23">Y</span></td><td><span class="rule" id="rule-grid-24">R</span></td><td><span class="rule" id="rule-grid-25">W</span></td><td><span class="rule" id="rule-grid-26">B</span></td><td><span class="rule" id="rule-grid-27">G</span></td><td><span class="rule" id="rule-grid-28">Y</span></td><td><span class="rule" id="rule-grid-29">O</span></td></tr>
+                    <tr><td><span class="rule" id="rule-grid-30">Y</span></td><td><span class="rule" id="rule-grid-31">B</span></td><td><span class="rule" id="rule-grid-32">W</span></td><td><span class="rule" id="rule-grid-33">R</span></td><td><span class="rule" id="rule-grid-34">B</span></td><td><span class="rule" id="rule-grid-35">Y</span></td><td><span class="rule" id="rule-grid-36">W</span></td><td><span class="rule" id="rule-grid-37">O</span></td><td><span class="rule" id="rule-grid-38">R</span></td><td><span class="rule" id="rule-grid-39">B</span></td></tr>
+                    <tr><td><span class="rule" id="rule-grid-40">R</span></td><td><span class="rule" id="rule-grid-41">W</span></td><td><span class="rule" id="rule-grid-42">B</span></td><td><span class="rule" id="rule-grid-43">Y</span></td><td><span class="rule" id="rule-grid-44">O</span></td><td><span class="rule" id="rule-grid-45">R</span></td><td><span class="rule" id="rule-grid-46">O</span></td><td><span class="rule" id="rule-grid-47">Y</span></td><td><span class="rule" id="rule-grid-48">B</span></td><td><span class="rule" id="rule-grid-49">G</span></td></tr>
+                    <tr><td><span class="rule" id="rule-grid-50">O</span></td><td><span class="rule" id="rule-grid-51">R</span></td><td><span class="rule" id="rule-grid-52">G</span></td><td><span class="rule" id="rule-grid-53">W</span></td><td><span class="rule" id="rule-grid-54">R</span></td><td><span class="rule" id="rule-grid-55">B</span></td><td><span class="rule" id="rule-grid-56">W</span></td><td><span class="rule" id="rule-grid-57">O</span></td><td><span class="rule" id="rule-grid-58">R</span></td><td><span class="rule" id="rule-grid-59">B</span></td></tr>
+                    <tr><td><span class="rule" id="rule-grid-60">B</span></td><td><span class="rule" id="rule-grid-61">G</span></td><td><span class="rule" id="rule-grid-62">R</span></td><td><span class="rule" id="rule-grid-63">B</span></td><td><span class="rule" id="rule-grid-64">Y</span></td><td><span class="rule" id="rule-grid-65">W</span></td><td><span class="rule" id="rule-grid-66">Y</span></td><td><span class="rule" id="rule-grid-67">B</span></td><td><span class="rule" id="rule-grid-68">G</span></td><td><span class="rule" id="rule-grid-69">W</span></td></tr>
+                    <tr><td><span class="rule" id="rule-grid-70">R</span></td><td><span class="rule" id="rule-grid-71">O</span></td><td><span class="rule" id="rule-grid-72">Y</span></td><td><span class="rule" id="rule-grid-73">G</span></td><td><span class="rule" id="rule-grid-74">W</span></td><td><span class="rule" id="rule-grid-75">B</span></td><td><span class="rule" id="rule-grid-76">R</span></td><td><span class="rule" id="rule-grid-77">Y</span></td><td><span class="rule" id="rule-grid-78">W</span></td><td><span class="rule" id="rule-grid-79">B</span></td></tr>
+                    <tr><td><span class="rule" id="rule-grid-80">O</span></td><td><span class="rule" id="rule-grid-81">W</span></td><td><span class="rule" id="rule-grid-82">O</span></td><td><span class="rule" id="rule-grid-83">W</span></td><td><span class="rule" id="rule-grid-84">G</span></td><td><span class="rule" id="rule-grid-85">R</span></td><td><span class="rule" id="rule-grid-86">G</span></td><td><span class="rule" id="rule-grid-87">B</span></td><td><span class="rule" id="rule-grid-88">R</span></td><td><span class="rule" id="rule-grid-89">W</span></td></tr>
+                    <tr><td><span class="rule" id="rule-grid-90">Y</span></td><td><span class="rule" id="rule-grid-91">G</span></td><td><span class="rule" id="rule-grid-92">Y</span></td><td><span class="rule" id="rule-grid-93">B</span></td><td><span class="rule" id="rule-grid-94">O</span></td><td><span class="rule" id="rule-grid-95">G</span></td><td><span class="rule" id="rule-grid-96">B</span></td><td><span class="rule" id="rule-grid-97">O</span></td><td><span class="rule" id="rule-grid-98">G</span></td><td><span class="rule" id="rule-grid-99">O</span></td></tr>
                 </table>
                 <p>
                     Once you found your starting cell, use each character’s numeric position from the serial number (A=1, Z=26) to get 6 numbers. Add the row of the starting cell to the first three numbers and
@@ -118,6 +285,7 @@
             </div>
             <div class="page-content">
                 <p>For each face, find the modifier based on the table below and apply it to the corresponding number obtained above. U=1st, L=2nd, F=3rd, R=4th, D=5th.</p>
+                <p>Cut off any decimal(s) when dividing. If there is a modifier that would make you divide by 0, divide by 1 instead.</p>
                 <table>
                     <tr>
                         <th>Face Color</th>
@@ -129,51 +297,52 @@
                     </tr>
                     <tr>
                         <td>Green</td>
-                        <td>+ AA Batteries</td>
-                        <td>+ Stereo RCA Ports</td>
-                        <td>+ Lit Indicators</td>
-                        <td>+ Digits in Serial Number</td>
-                        <td>- Port Plates</td>
+                        <td><span class="rule" id="rule-green-up">+ AA Batteries</span></td>
+                        <td><span class="rule" id="rule-green-left">+ Stereo RCA Ports</span></td>
+                        <td><span class="rule" id="rule-green-front">+ Lit Indicators</span></td>
+                        <td><span class="rule" id="rule-green-right">+ Digits in Serial Number</span></td>
+                        <td><span class="rule" id="rule-green-down">- Port Plates</span></td>
                     </tr>
                     <tr>
                         <td>Blue</td>
-                        <td>+ D Batteries</td>
-                        <td>+ Serial Ports</td>
-                        <td>- Unlit Indicators</td>
-                        <td>+ Consonants in Serial Number</td>
-                        <td>+ 4</td>
+                        <td><span class="rule" id="rule-blue-up">+ D Batteries</span></td>
+                        <td><span class="rule" id="rule-blue-left">+ Serial Ports</span></td>
+                        <td><span class="rule" id="rule-blue-front">- Unlit Indicators</span></td>
+                        <td><span class="rule" id="rule-blue-right">+ Consonants in Serial Number</span></td>
+                        <td><span class="rule" id="rule-blue-down">+ 4</span></td>
                     </tr>
                     <tr>
                         <td>Red</td>
-                        <td>+ Batteries</td>
-                        <td>+ DVI-D Ports</td>
-                        <td>- Lit Indicators</td>
-                        <td>+ Letters in Serial Number</td>
-                        <td>+ Port Plates</td>
+                        <td><span class="rule" id="rule-red-up">+ Batteries</span></td>
+                        <td><span class="rule" id="rule-red-left">+ DVI-D Ports</span></td>
+                        <td><span class="rule" id="rule-red-front">- Lit Indicators</span></td>
+                        <td><span class="rule" id="rule-red-right">+ Letters in Serial Number</span></td>
+                        <td><span class="rule" id="rule-red-down">+ Port Plates</span></td>
                     </tr>
+                    
                     <tr>
                         <td>White</td>
-                        <td>- AA Batteries</td>
-                        <td>+ PS/2 Ports</td>
-                        <td>+ Unlit Indicators</td>
-                        <td>- Letters in Serial Number</td>
-                        <td>* Port Plates</td>
+                        <td><span class="rule" id="rule-white-up">- AA Batteries</span></td>
+                        <td><span class="rule" id="rule-white-left">+ PS/2 Ports</span></td>
+                        <td><span class="rule" id="rule-white-front">+ Unlit Indicators</span></td>
+                        <td><span class="rule" id="rule-white-right">- Letters in Serial Number</span></td>
+                        <td><span class="rule" id="rule-white-down">* Port Plates</span></td>
                     </tr>
                     <tr>
                         <td>Yellow</td>
-                        <td>- D Batteries</td>
-                        <td>+ Parallel Ports</td>
-                        <td>* Unlit Indicators</td>
-                        <td>- Digits in Serial Number</td>
-                        <td>* 2</td>
+                        <td><span class="rule" id="rule-yellow-up">- D Batteries</span></td>
+                        <td><span class="rule" id="rule-yellow-left">+ Parallel Ports</span></td>
+                        <td><span class="rule" id="rule-yellow-front">* Unlit Indicators</span></td>
+                        <td><span class="rule" id="rule-yellow-right">- Digits in Serial Number</span></td>
+                        <td><span class="rule" id="rule-yellow-down">* 2</span></td>
                     </tr>
                     <tr>
                         <td>Orange</td>
-                        <td>- Batteries</td>
-                        <td>+ RJ-45 Ports</td>
-                        <td>* Lit Indicators</td>
-                        <td>+ Vowels in Serial Number</td>
-                        <td>+ 8</td>
+                        <td><span class="rule" id="rule-orange-up">- Batteries</span></td>
+                        <td><span class="rule" id="rule-orange-left">+ RJ-45 Ports</span></td>
+                        <td><span class="rule" id="rule-orange-front">* Lit Indicators</span></td>
+                        <td><span class="rule" id="rule-orange-right">+ Vowels in Serial Number</span></td>
+                        <td><span class="rule" id="rule-orange-down">+ 8</span></td>
                     </tr>
                 </table>
                 <p>
