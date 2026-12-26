@@ -7615,6 +7615,103 @@ let parseData = [
 			}
 		]
 	},
+    {
+        moduleID: "endacopia",
+        loggingTag: "Endacopia",
+        matches: [
+            {
+                regex: /(Stage #\d+ rule:) (.*)/,
+                handler: function (matches, module) {
+                    const symbols = Array.from(' !^%$*XSOLVEDYNACPIsZ>~#+|r?0123456');
+                    const $container = $(`<div class="endacopia rules screen">`);
+                    const characters = Array.from(matches[2]);
+                    characters.forEach(function (character, index) {
+                        let symbolIndex = symbols.indexOf(character);
+                        const maskX = -(symbolIndex % 7 * 16) * 2;
+                        const maskY = -(Math.floor(symbolIndex / 7) * 20) * 2;
+                        const $glyph = $('<span>', { class: 'symbol-glyph', 'aria-hidden': 'true' });
+                        $glyph[0].style.webkitMaskPosition = `${maskX}px ${maskY}px`;
+                        $glyph[0].style.maskPosition = `${maskX}px ${maskY}px`;
+                        $glyph.css('margin-right', index < characters.length - 1 ? -12 : 0);
+                        $container.append($glyph);
+                    });
+                    module.push({ label: matches[1], obj: $container });
+                    return true;
+                },
+            },
+            {
+                regex: /(Stage #(\d+) grid:) (.*)/,
+                handler: function (matches, module) {
+                    const symbols = Array.from(' !^%$*XSOLVEDYNACPIsZ>~#+|r?0123456');
+                    const $grid = $(`<div class="endacopia grid screen">`);
+                    const characters = matches[3].split(' ').join('').split('');
+                    characters.forEach(function (character) {
+                        if (character == '.') {
+                            $grid.append($(`<span class="cell">`));
+                            return;
+                        }
+                        const $cell = $(`<span class="active cell">`);
+                        let symbolIndex = symbols.indexOf(character);
+                        const maskX = -(symbolIndex % 7 * 16) * 2;
+                        const maskY = -(Math.floor(symbolIndex / 7) * 20) * 2;
+                        const $glyph = $('<span>', { class: 'symbol-glyph', 'aria-hidden': 'true' });
+                        $glyph[0].style.webkitMaskPosition = `${maskX}px ${maskY}px`;
+                        $glyph[0].style.maskPosition = `${maskX}px ${maskY}px`;
+                        $cell.append($glyph);
+                        $grid.append($cell);
+                    });
+                    module.push({ label: matches[1], obj: $grid });
+                    return true;
+                },
+            },
+            {
+                regex: /(Submitted:) (.*)/,
+                handler: function (matches, module) {
+                    const symbols = Array.from(' !^%$*XSOLVEDYNACPIsZ>~#+|r?0123456');
+                    const $grid = $(`<div class="endacopia grid screen">`);
+                    const characters = matches[2].split(' ').join('').split('');
+                    characters.forEach(function (character) {
+                        if (character == '.') {
+                            $grid.append($(`<span class="cell">`));
+                            return;
+                        }
+                        const $cell = $(`<span class="active cell">`);
+                        let symbolIndex = symbols.indexOf(character);
+                        const maskX = -(symbolIndex % 7 * 16) * 2;
+                        const maskY = -(Math.floor(symbolIndex / 7) * 20) * 2;
+                        const $glyph = $('<span>', { class: 'symbol-glyph', 'aria-hidden': 'true' });
+                        $glyph[0].style.webkitMaskPosition = `${maskX}px ${maskY}px`;
+                        $glyph[0].style.maskPosition = `${maskX}px ${maskY}px`;
+                        $cell.append($glyph);
+                        $grid.append($cell);
+                    });
+                    module.push({ label: matches[1], obj: $grid });
+                    return true;
+                },
+            },
+            {
+                regex: /Strike! (.*)*/,
+                handler: function (matches, module) {
+                    const strike = $(`<span class="endacopia indicator strike">`);
+                    const res = $(`<div class="endacopia custom-label">`);
+                    res.append(strike, matches[1]);
+                    module.push({ obj: res });
+                    return true;
+                },
+            },
+            {
+                regex: /Stage Solved/,
+                handler: function (matches, module) {
+                    const strike = $(`<span class="endacopia indicator solve">`);
+                    const res = $(`<div class="endacopia custom-label">`);
+                    res.append(strike, matches[0]);
+                    module.push({ obj: res });
+                    return true;
+                },
+            },
+            { regex: /.+/ },
+        ],
+    },
 	{
 		displayName: "Evil Word Search",
 		moduleID: "EvilWordSearchModule",
