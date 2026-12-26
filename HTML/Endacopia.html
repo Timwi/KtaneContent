@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="initial-scale=1">
+    <title>Endacopia — Keep Talking and Nobody Explodes Module</title>
+    <link rel="stylesheet" type="text/css" href="css/font.css">
+    <link rel="stylesheet" type="text/css" href="css/normalize.css">
+    <link rel="stylesheet" type="text/css" href="css/main.css">
+    <script src="js/ktane-utils.js"></script>
+    <script src="js/jquery.3.7.0.min.js"></script>
+    <style>
+        .rule-desc {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 8px
+        }
+
+        .diagram {
+            width: 290px;
+            height: 296px;
+            position: relative;
+            box-shadow: #0007 0 0 16px 8px;
+            cursor: pointer;
+            background: none;
+        }
+
+        #diagram-rule {
+            position: absolute;
+            left: 42px;
+            top: 26px;
+            width: 206px;
+            height: 40px;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            white-space: nowrap;
+        }
+
+        #diagram-img {
+            position: absolute;
+            left: 0px;
+            top: 0px;
+            width: 100%;
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+        }
+
+        #diagram-background {
+            position: absolute;
+            left: 0px;
+            top: 0px;
+            width: 100%;
+            height: 100%;
+            background-size: 40px 52px;
+            background-image: url("img/Endacopia/background-light.png");
+            background-color: transparent;
+        }
+
+        .dark #diagram-background {
+            background-image: url("img/Endacopia/background-dark.png");
+        }
+
+        #diagram-cells {
+            position: absolute;
+            left: 44px;
+            top: 82px;
+            display: grid;
+            grid-template-columns: 32px 32px 32px 32px 32px 32px;
+            gap: 2px;
+            pointer-events: none;
+        }
+
+        #diagram-cells .active-cell {
+            width: 32px;
+            height: 40px;
+            background-color: #002e01;
+        }
+
+        .symbols {
+            display: inline-flex;
+            align-items: center;
+            white-space: nowrap;
+            background-color: #030802;
+            box-shadow:
+                0 0 0 2px #005b05,
+                0 0 0 4px #03fe0c,
+                0 0 0 6px #005b05;
+            margin: 6px;
+        }
+
+        .symbol-glyph {
+            display: block;
+            flex: 0 0 32px;
+            width: 32px;
+            height: 40px;
+            background-color: #03fe0c;
+            image-rendering: pixelated;
+
+            -webkit-mask-image: url("img/Endacopia/EndacopiaTextures.png");
+            mask-image: url("img/Endacopia/EndacopiaTextures.png");
+
+            -webkit-mask-size: 224px 200px;
+            mask-size: 224px 200px;
+
+            -webkit-mask-repeat: no-repeat;
+            mask-repeat: no-repeat;
+        }
+    </style>
+    <script>
+        $(function () {
+            const CHARSET = ' !^%$*XSOLVEDYNACPIsZ>~#+|r?0123456';
+            const COLS = 7;
+            const ROWS = 5;
+            const CELL_WIDTH = 16;
+            const CELL_HEIGHT = 20;
+            const SCALE = 2;
+            const GAP = -12;
+            const SOURCE_OFFSET_X = 0;
+            const SOURCE_OFFSET_Y = 0;
+            const symbols = Array.from(CHARSET);
+            if (symbols.length !== COLS * ROWS) throw new Error('Invalid Charset Size');
+            const fallbackIndex = symbols.indexOf('?');
+            if (fallbackIndex === -1) throw new Error("Fallback symbol not found");
+            function insertSymbols($container, str) {
+                $container.empty();
+                str.split('').forEach(function (character, index) {
+                    let symbolIndex = symbols.indexOf(character);
+                    if (symbolIndex === -1) symbolIndex = fallbackIndex;
+                    const col = symbolIndex % COLS;
+                    const row = Math.floor(symbolIndex / COLS);
+                    const maskX = -(SOURCE_OFFSET_X + col * CELL_WIDTH) * SCALE;
+                    const maskY = -(SOURCE_OFFSET_Y + row * CELL_HEIGHT) * SCALE;
+                    const $glyph = $('<span>', { class: 'symbol-glyph', 'aria-hidden': 'true' });
+                    $glyph[0].style.webkitMaskPosition = `${maskX}px ${maskY}px`;
+                    $glyph[0].style.maskPosition = `${maskX}px ${maskY}px`;
+                    $glyph.css('margin-right', index < str.length - 1 ? GAP : 0);
+                    $container.append($glyph);
+                });
+            }
+            $('.symbols').each(function () {
+                const $container = $(this);
+                const str = $container.text();
+                insertSymbols($container, str);
+            });
+
+            // DIAGRAM CELLS
+            const $diagramCells = $("#diagram-cells");
+            const $diagramRule = $("#diagram-rule");
+            function updateDiagramCells() {
+                $diagramCells.empty();
+                for (let x = 0; x < 6; x++) {
+                    for (let y = 0; y < 3; y++) {
+                        if (Math.random() < 0.5) {
+                            $diagramCells.append($(`<span>`));
+                            continue;
+                        }
+                        const $cell = $(`<span class="active-cell">`);
+                        const symbolIndex = Math.floor(Math.random() * 6);
+                        const maskX = -(symbolIndex % 7 * 16) * 2;
+                        const maskY = -(Math.floor(symbolIndex / 7) * 20) * 2;
+                        const $glyph = $('<span class="symbol-glyph">');
+                        $glyph[0].style.webkitMaskPosition = `${maskX}px ${maskY}px`;
+                        $glyph[0].style.maskPosition = `${maskX}px ${maskY}px`;
+                        $cell.append($glyph);
+                        $diagramCells.append($cell);
+                    }
+                }
+                const ruleIndex = Math.floor(Math.random() * 4);
+                const symbols = "!^%$*".split('').map((s) => ({ s, rnd: Math.random() }))
+                    .sort((a, b) => a.rnd - b.rnd).map(({ s }) => s);
+                let ruleString;
+                const rnd = (from, to) => Math.floor(Math.random(to - from)) + from;
+                switch (ruleIndex) {
+                    case 0: ruleString = `${symbols[0]}${rnd(1, 7)}`; break;
+                    case 1: ruleString = `#${symbols[1]}+#${symbols[rnd(1, 5)]}>#${symbols[0]}`; break;
+                    case 2: ruleString = `${symbols[0]}>${symbols[1]}`; break;
+                    case 3:
+                        let c = rnd(0, 5);
+                        let d = rnd(0, 4);
+                        if (d >= c) d += 1;
+                        ruleString = `${symbols[0]}~${symbols[1]}|${symbols[c]}>${symbols[d]}`;
+                        break;
+                    default: throw new Error(`Failed to generate rnd rule`);
+                }
+                insertSymbols($diagramRule, ruleString);
+            }
+            updateDiagramCells();
+            const $diagramImg = $("#diagram-img");
+            $diagramImg.on("click", updateDiagramCells);
+
+            // DIAGRAM ANIMATION
+            $diagramBackground = $("#diagram-background");
+            if (!$diagramBackground.length) return;
+            const startTime = Date.now();
+            function update() {
+                const time = (Date.now() - startTime) / 1e3 * 14;
+                $diagramBackground.css("background-position", `${time}px -${time}px`);
+                requestAnimationFrame(update);
+            }
+            requestAnimationFrame(update);
+        });
+    </script>
+</head>
+<body>
+    <div class="section">
+        <div class="page page-bg-01">
+            <div class="page-header">
+                <span class="page-header-doc-title">Keep Talking and Nobody Explodes Mod</span>
+                <span class="page-header-section-title">Endacopia</span>
+            </div>
+            <div class="page-content">
+                <div class="diagram">
+                    <div id="diagram-background"></div>
+                    <img src="img/Component/Endacopia.png" id="diagram-img">
+                    <div id="diagram-cells"></div>
+                    <div id="diagram-rule"></div>
+                </div>
+                <h2>On the Subject of Endacopia</h2>
+                <p class="flavour-text">
+                    There's no time to wait a minute behind the stairs — <br />the bomb is ticking!
+                </p>
+                <p style="margin-bottom:0">Components (in reading order):</p>
+                <ul style="margin-top:0">
+                    <li><b>Rule Display:</b> Shows the rule for the current stage.</li>
+                    <li>
+                        <b>Symbol Grid:</b> A 6×3 grid. Some cells are inactive;
+                        the rest contain symbols that you can cycle by pressing them.
+                    </li>
+                    <li>
+                        <b>Reset Button:</b> Resets the grid to its starting state.
+                        Hold for two seconds to perform a full reset,
+                        which returns you to Stage 1 and regenerates both the grid and all rules.
+                    </li>
+                    <li><b>Stage Counter:</b> Displays how many stages you have solved and the total number of stages.
+                    </li>
+                    <li>
+                        <b>Submit Button:</b> Checks your answer. A wrong answer incurs a strike;
+                        a right answer advances you to the next stage. Solving all four stages disarms the module.
+                    </li>
+                </ul>
+                <p style="display:flex;align-items:center">
+                    <b><u>Symbols</u></b>:&nbsp;<span class="symbols">!^%$*</span>
+                </p>
+                <p style="margin-bottom:0"><b><u>Rules</u></b> fall into two categories:</p>
+                <ul style="margin-top:0">
+                    <li>
+                        <b>Modifications</b>
+                        <ul>
+                            <li class="rule-desc">
+                                <span class="symbols">X>Y</span>
+                                <span>
+                                    <!-- <b>Transform</b>: -->
+                                    Replace every symbol <code>X</code> with symbol <code>Y</code>
+                                </span>
+                            </li>
+                            <li class="rule-desc">
+                                <span class="symbols">X~Y</span>
+                                <span>
+                                    <!-- <b>Swap</b>: -->
+                                    Swap every symbol <code>X</code> and symbol <code>Y</code>
+                                </span>
+                            </li>
+                        </ul>
+                    </li>
+                    <li>
+                        <b>Conditions</b>
+                        <ul>
+                            <li class="rule-desc">
+                                <span class="symbols">XN</span>
+                                <span>
+                                    <!-- <b>Count</b>: -->
+                                    The grid must contain exactly <code>N</code> copies of symbol <code>X</code>
+                                </span>
+                            </li>
+                            <li class="rule-desc">
+                                <span class="symbols">#X+#Y>#Z</span>
+                                <span>
+                                    <!-- <b>Equation</b>: -->
+                                    The combined count of <code>X</code> and <code>Y</code><br />
+                                    must equal the count of <code>Z</code>
+                                    <!-- (<code>X</code>, <code>Y</code> and <code>Z</code> are symbols.
+                                    <code>X</code> and <code>Y</code> can be the same). -->
+                                </span>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+                <p style="margin-bottom:0"><b><u>Solving</u></b>: On each stage, follow these steps:</p>
+                <ol style="margin-top:0">
+                    <li>
+                        <b>Apply all modifications</b> seen so far (since initialization or the last full reset)
+                        in the order they appeared.
+                        If a single stage displays multiple modifications, apply them in reading order.
+                    </li>
+                    <li>
+                        <b>Satisfy all conditions</b> seen so far by editing <b>only unmodified cells</b>.<br />
+                        <span class="comment">
+                            A cell counts as modified even if modifications change it back to its original state.
+                        </span>
+                    </li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
