@@ -12681,6 +12681,57 @@ let parseData = [
 		]
 	},
 	{
+		displayName: "Leaving Patterns",
+		moduleID: "leavingPatterns",
+		loggingTag: "Leaving Patterns",
+		matches: [
+			{ 
+				regex: /On the Subject of Logging Notation.+/,
+				handler: function (matches, module) {
+					module.push(matches[0]);
+					return true;
+				}
+			},
+			{
+				regex: /Attempt #\d+:/,
+				handler: function (matches, module) {
+					module.attemptDropdown = [matches, []];
+
+					module.attemptDropdown[1].push([readTaggedLine(), readTaggedLines(9)]);
+					module.attemptDropdown[1].push([readTaggedLine(), readTaggedLines(9)]);
+					module.attemptDropdown[1].push(readTaggedLine());
+					module.attemptDropdown[1].push(readTaggedLine());
+					module.attemptDropdown[1].push(readTaggedLine());
+
+					module.push(module.attemptDropdown);
+					return true;
+				}
+			},
+			{
+				regex: /User Interactions:/,
+				handler: function (matches, module) {
+					module.interactionsDropdown = [matches, []];
+					module.attemptDropdown[1].push(module.interactionsDropdown);
+					return true;
+				}
+			},
+			{
+				regex: /Pressed.+/,
+				handler: function (matches, module) {
+					module.interactionsDropdown[1].push([matches[0], readTaggedLines(3)]);
+					return true;
+				}
+			},
+			{
+				regex: /.+/,
+				handler: function (matches, module) {
+					module.interactionsDropdown[1].push(matches[0]);
+					return true;
+				}
+			}
+		]
+	},
+	{
 		displayName: "LED Grid",
 		moduleID: "ledGrid",
 		loggingTag: "LED Grid",

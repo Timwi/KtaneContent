@@ -1,0 +1,476 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="initial-scale=1">
+    <title>Leaving Patterns — Keep Talking and Nobody Explodes Module</title>
+    <link rel="stylesheet" type="text/css" href="css/font.css">
+    <link rel="stylesheet" type="text/css" href="css/normalize.css">
+    <link rel="stylesheet" type="text/css" href="css/main.css">
+    <script src="js/ktane-utils.js"></script>
+    <script src="js/jquery.3.7.0.min.js"></script>
+    <style>
+        table {
+            margin: 1em auto;
+            border: none;
+            td { padding: 0em; }
+        }
+
+        p.squeeze { margin-bottom: 0; }
+        ul.squeeze, ol.squeeze { margin-top: 0; }
+        
+        .tile-reference img { width: 70px; }
+        .tile-reference tr:nth-child(2) img, .r1 { transform: rotate(90deg); }
+        .tile-reference tr:nth-child(3) img, .r2 { transform: rotate(180deg); }
+        .tile-reference tr:nth-child(4) img, .r3 { transform: rotate(270deg); }
+
+        .pattern-table { 
+            td {
+                background-color: #888;
+                padding: 0.2em;
+            }
+            img { width: 60px; }
+        }
+
+        .interactive-note {
+            margin-top: 15em;
+            p {
+                font-weight: bold;
+                text-align: center;
+            }
+        }
+
+        svg {
+            width: 100%;
+            image {
+                width: 60px;
+                height: 60px;
+                cursor: pointer;
+            }
+            g.pattern { outline: 0.2em solid #888; }
+            path:not(.arrow-path) {
+                stroke-width: 4px;
+                marker-start: url(#arrow);
+            }
+            path {
+                stroke: #888;
+                fill: #888;
+            }
+            circle {
+                cursor: pointer;
+                stroke: #888;
+                fill: #FFF;
+            }
+            text {
+                font-size: 150%;
+                pointer-events: none;
+                -webkit-user-select: none;
+                -moz-user-select: none;
+                -ms-user-select: none;
+                user-select: none;
+            }
+            image.selected { filter: invert(30%); }
+            circle.selected { stroke: #F00; }
+        }
+        .dark circle { fill: #222; }
+        .dark text { fill: #DDD; };
+        .dark circle.selected { stroke: #08F; }
+
+        .page-footer::before { content: 'Page '; }
+        .page-footer::after { content: ' of 3'; }
+
+        @media print {
+            .interactive-note { visibility: hidden; }
+        }
+    </style>
+    <script>
+    $(function() {
+        let selectedTile = null;
+        let selectedCircleIndex = -1;
+
+        const graphImages = $("image").toArray();
+        graphImages.forEach(pattern => {
+            pattern.addEventListener("click", (event) => {
+                if (pattern.classList.contains("selected")) {
+                    pattern.classList.remove("selected");
+                    selectedTile = null;
+                }
+                else {
+                    if (selectedTile) {
+                        let href1 = selectedTile.getAttribute("href");
+                        let href2 = pattern.getAttribute("href");
+                        pattern.setAttribute("href", href1);
+                        selectedTile.setAttribute("href", href2);
+
+                        selectedTile.classList.remove("selected");
+                        selectedTile = null;
+                    }
+                    else {
+                        pattern.classList.add("selected");
+                        selectedTile = pattern;
+                    }
+                }
+            })
+        });
+
+        const circles = $("circle").toArray();
+        for (let i = 0; i < circles.length; i++) {
+            let j = i;
+            let circle = circles[j];
+            circle.addEventListener("click", (event) => {
+                if (circle.classList.contains("selected")) {
+                    circle.classList.remove("selected");
+                    selectedCircleIndex = -1;
+                }
+                else {
+                    if (selectedCircleIndex != -1) circles[selectedCircleIndex].classList.remove("selected");
+                    circle.classList.add("selected");
+                    selectedCircleIndex = j;
+                }
+            })
+        }
+
+        const texts = $("text").toArray();
+        document.addEventListener('keydown', (event) =>{
+            if (!["0","1","2","3","Backspace","Delete"," "].includes(event.key)) return;
+            if (selectedCircleIndex == -1) return;
+            texts[selectedCircleIndex].textContent = ["Backspace","Delete"," "].includes(event.key) ? "" : event.key;
+            circles[selectedCircleIndex].classList.remove("selected");
+            selectedCircleIndex = -1;
+        });
+    })
+    </script>
+</head>
+<body>
+    <div class="section">
+        <div class="page page-bg-01">
+            <div class="page-header">
+                <span class="page-header-doc-title">Keep Talking and Nobody Explodes Mod</span>
+                <span class="page-header-section-title">Leaving Patterns</span>
+            </div>
+            <div class="page-content">
+                <img src="img/Component/Leaving Patterns.svg" class="diagram">
+                <h2>On the Subject of Leaving Patterns</h2>
+                <p class="flavour-text">Life moves in quiet ways...</p>
+
+                <p class="squeeze">This module contains:</p>
+                <ul class="squeeze">
+                    <li>A 2×2 pattern of rotatable square tiles;</li>
+                    <li>Four arrow buttons around the pattern;</li>
+                    <li>A reset button in the bottom-left corner of the module.</li>
+                </ul>
+                <p>
+                    The module will initially display one of the nine patterns found in the <em>Pattern Graph</em> on the third page of this manual (tile orientation doesn’t matter).
+                    In the <em>Pattern Graph</em>, every pattern has exactly four arrows going from it to other patterns, and for each pattern the arrows are internally uniquely labeled 0–3.
+                </p>
+                <p class="squeeze">
+                    Each arrow button has a unique <em>Linked Position</em>.
+                    When an arrow button is pressed, the module will do the following:
+                </p>
+                <ol class="squeeze">
+                    <li>Observe the rotation number of the tile in the the arrow’s <em>Linked Position</em> (0–3, according to the tile reference table below).</li>
+                    <li>From the currently displayed pattern, follow the arrow internally labeled with this number. The obtained pattern will be the module’s new displayed pattern.</li>
+                    <li>In the <em>Pattern Graph</em>, swap the tiles in the arrow’s <em>Linked Position</em> of the new displayed pattern, and the pattern displayed before the button press.</li>
+                </ol>
+                <table class="tile-reference">
+                    <tr>
+                        <th>0</th>
+                        <td><img src="img/Leaving Patterns/pattern1.svg"></td>
+                        <td><img src="img/Leaving Patterns/pattern2.svg"></td>
+                        <td><img src="img/Leaving Patterns/pattern3.svg"></td>
+                        <td><img src="img/Leaving Patterns/pattern4.svg"></td>
+                        <td><img src="img/Leaving Patterns/pattern5.svg"></td>
+                        <td><img src="img/Leaving Patterns/pattern6.svg"></td>
+                        <td><img src="img/Leaving Patterns/pattern7.svg"></td>
+                        <td><img src="img/Leaving Patterns/pattern8.svg"></td>
+                        <td><img src="img/Leaving Patterns/pattern9.svg"></td>
+                    </tr>
+                    <tr>
+                        <th>1</th>
+                        <td><img src="img/Leaving Patterns/pattern1.svg"></td>
+                        <td><img src="img/Leaving Patterns/pattern2.svg"></td>
+                        <td><img src="img/Leaving Patterns/pattern3.svg"></td>
+                        <td><img src="img/Leaving Patterns/pattern4.svg"></td>
+                        <td><img src="img/Leaving Patterns/pattern5.svg"></td>
+                        <td><img src="img/Leaving Patterns/pattern6.svg"></td>
+                        <td><img src="img/Leaving Patterns/pattern7.svg"></td>
+                        <td><img src="img/Leaving Patterns/pattern8.svg"></td>
+                        <td><img src="img/Leaving Patterns/pattern9.svg"></td>
+                    </tr>
+                    <tr>
+                        <th>2</th>
+                        <td><img src="img/Leaving Patterns/pattern1.svg"></td>
+                        <td><img src="img/Leaving Patterns/pattern2.svg"></td>
+                        <td><img src="img/Leaving Patterns/pattern3.svg"></td>
+                        <td><img src="img/Leaving Patterns/pattern4.svg"></td>
+                        <td><img src="img/Leaving Patterns/pattern5.svg"></td>
+                        <td><img src="img/Leaving Patterns/pattern6.svg"></td>
+                        <td><img src="img/Leaving Patterns/pattern7.svg"></td>
+                        <td><img src="img/Leaving Patterns/pattern8.svg"></td>
+                        <td><img src="img/Leaving Patterns/pattern9.svg"></td>
+                    </tr>
+                    <tr>
+                        <th>3</th>
+                        <td><img src="img/Leaving Patterns/pattern1.svg"></td>
+                        <td><img src="img/Leaving Patterns/pattern2.svg"></td>
+                        <td><img src="img/Leaving Patterns/pattern3.svg"></td>
+                        <td><img src="img/Leaving Patterns/pattern4.svg"></td>
+                        <td><img src="img/Leaving Patterns/pattern5.svg"></td>
+                        <td><img src="img/Leaving Patterns/pattern6.svg"></td>
+                        <td><img src="img/Leaving Patterns/pattern7.svg"></td>
+                        <td><img src="img/Leaving Patterns/pattern8.svg"></td>
+                        <td><img src="img/Leaving Patterns/pattern9.svg"></td>
+                    </tr>
+                </table>
+                <p>
+                    Note the the tile in the top-left position on the module’s pattern displayed <strong>before pressing any arrow buttons</strong>.
+                    In the table on the next page, find the pattern which this tile belongs to — this is your <em>Target Pattern</em>.
+                </p>
+            </div>
+            <div class="page-footer relative-footer">1</div>
+        </div>
+        <div class="page page-bg-02">
+            <div class="page-header">
+                <span class="page-header-doc-title">Keep Talking and Nobody Explodes Mod</span>
+                <span class="page-header-section-title">Leaving Patterns</span>
+            </div>
+            <div class="page-content">
+                <p>
+                    To solve the module, navigate to the pattern located in the very center of the <em>Pattern Graph</em>, and set it to exactly be the <em>Target Pattern</em>.
+                    The module never strikes.
+                </p>
+                <p>
+                    Pressing the reset button <strong>twice</strong> (without pressing any arrow buttons in-between) will fully regenerate the module.
+                    The module can only be reset once an arrow button has been pressed since the last reset (or since the start of the module, in case of the first reset).
+                </p>
+                <table class="pattern-table">
+                    <tr>
+                        <td>
+                            <img src="img/Leaving Patterns/pattern1.svg" class="r1"><img src="img/Leaving Patterns/pattern1.svg" class="r0"><br>
+                            <img src="img/Leaving Patterns/pattern1.svg" class="r3"><img src="img/Leaving Patterns/pattern1.svg" class="r2">
+                        </td>
+                        <td>
+                            <img src="img/Leaving Patterns/pattern2.svg" class="r2"><img src="img/Leaving Patterns/pattern2.svg" class="r0"><br>
+                            <img src="img/Leaving Patterns/pattern2.svg" class="r1"><img src="img/Leaving Patterns/pattern2.svg" class="r3">
+                        </td>
+                        <td>
+                            <img src="img/Leaving Patterns/pattern3.svg" class="r3"><img src="img/Leaving Patterns/pattern3.svg" class="r1"><br>
+                            <img src="img/Leaving Patterns/pattern3.svg" class="r0"><img src="img/Leaving Patterns/pattern3.svg" class="r2">
+                        </td>
+                        <td>
+                            <img src="img/Leaving Patterns/pattern4.svg" class="r0"><img src="img/Leaving Patterns/pattern4.svg" class="r1"><br>
+                            <img src="img/Leaving Patterns/pattern4.svg" class="r3"><img src="img/Leaving Patterns/pattern4.svg" class="r2">
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <img src="img/Leaving Patterns/pattern5.svg" class="r0"><img src="img/Leaving Patterns/pattern5.svg" class="r1"><br>
+                            <img src="img/Leaving Patterns/pattern5.svg" class="r3"><img src="img/Leaving Patterns/pattern5.svg" class="r2">
+                        </td>
+                        <td>
+                            <img src="img/Leaving Patterns/pattern6.svg" class="r2"><img src="img/Leaving Patterns/pattern6.svg" class="r3"><br>
+                            <img src="img/Leaving Patterns/pattern6.svg" class="r1"><img src="img/Leaving Patterns/pattern6.svg" class="r0">
+                        </td>
+                        <td>
+                            <img src="img/Leaving Patterns/pattern7.svg" class="r2"><img src="img/Leaving Patterns/pattern7.svg" class="r3"><br>
+                            <img src="img/Leaving Patterns/pattern7.svg" class="r1"><img src="img/Leaving Patterns/pattern7.svg" class="r0">
+                        </td>
+                        <td>
+                            <img src="img/Leaving Patterns/pattern8.svg" class="r0"><img src="img/Leaving Patterns/pattern8.svg" class="r1"><br>
+                            <img src="img/Leaving Patterns/pattern8.svg" class="r3"><img src="img/Leaving Patterns/pattern8.svg" class="r2">
+                        </td>
+                        <td>
+                            <img src="img/Leaving Patterns/pattern9.svg" class="r1"><img src="img/Leaving Patterns/pattern9.svg" class="r2"><br>
+                            <img src="img/Leaving Patterns/pattern9.svg" class="r0"><img src="img/Leaving Patterns/pattern9.svg" class="r3">
+                        </td>
+                    </tr>
+                </table>
+                <div class="interactive-note">
+                    <p>Interactive instructions for the next page:</p>
+                    <p>
+                        Click a tile to select it.<br>
+                        Click another tile to swap it with the selected tile.<br>
+                        Click the same tile to deselect it.
+                    </p>
+                    <p>
+                        Click a circle, then input a digit 0–3 using your keyboard into it,<br>
+                        or clear it by pressing Backspace, Delete, or Space.
+                    </p>
+                    <p>To reset the interactive, refresh the manual page.</p>
+                </div>
+            </div>
+            <div class="page-footer relative-footer">2</div>
+        </div>
+        <div class="page page-bg-03">
+            <div class="page-header">
+                <span class="page-header-doc-title">Keep Talking and Nobody Explodes Mod</span>
+                <span class="page-header-section-title">Leaving Patterns</span>
+            </div>
+            <div class="page-content">
+                <svg viewBox="0 0 700 940">
+                    <defs>
+                        <marker
+                            id="arrow"
+                            viewBox="0 0 10 10"
+                            refX="5"
+                            refY="5"
+                            markerWidth="5"
+                            markerHeight="5"
+                            orient="auto-start-reverse">
+                            <path d="M0,0 L10,5 L0,10" class="arrow-path"></path>
+                        </marker>
+                    </defs>
+                    <g class="pattern"> <!--Top-Left-->
+                        <image href="img/Leaving Patterns/pattern2.svg" x="10" y="10"></image>
+                        <image href="img/Leaving Patterns/pattern3.svg" x="70" y="10"></image>
+                        <image href="img/Leaving Patterns/pattern5.svg" x="10" y="70"></image>
+                        <image href="img/Leaving Patterns/pattern7.svg" x="70" y="70"></image>
+                    </g>
+                    <g class="pattern"> <!--Top-Right-->
+                        <image href="img/Leaving Patterns/pattern1.svg" x="572.4" y="10"></image>
+                        <image href="img/Leaving Patterns/pattern8.svg" x="632.4" y="10"></image>
+                        <image href="img/Leaving Patterns/pattern2.svg" x="572.4" y="70"></image>
+                        <image href="img/Leaving Patterns/pattern5.svg" x="632.4" y="70"></image>
+                    </g>
+                    <g class="pattern"> <!--Top-Middle-->
+                        <image href="img/Leaving Patterns/pattern3.svg" x="291.2" y="211.2"></image>
+                        <image href="img/Leaving Patterns/pattern5.svg" x="351.2" y="211.2"></image>
+                        <image href="img/Leaving Patterns/pattern6.svg" x="291.2" y="271.2"></image>
+                        <image href="img/Leaving Patterns/pattern4.svg" x="351.2" y="271.2"></image>
+                    </g>
+                    <g class="pattern"> <!--Middle-Left-->
+                        <image href="img/Leaving Patterns/pattern8.svg" x="91.2" y="411.2"></image>
+                        <image href="img/Leaving Patterns/pattern7.svg" x="151.2" y="411.2"></image>
+                        <image href="img/Leaving Patterns/pattern3.svg" x="91.2" y="471.2"></image>
+                        <image href="img/Leaving Patterns/pattern2.svg" x="151.2" y="471.2"></image>
+                    </g>
+                    <g class="pattern"> <!--Center-->
+                        <image href="img/Leaving Patterns/pattern9.svg" x="291.2" y="411.2"></image>
+                        <image href="img/Leaving Patterns/pattern9.svg" x="351.2" y="411.2"></image>
+                        <image href="img/Leaving Patterns/pattern9.svg" x="291.2" y="471.2"></image>
+                        <image href="img/Leaving Patterns/pattern9.svg" x="351.2" y="471.2"></image>
+                    </g>
+                    <g class="pattern"> <!--Middle-Right-->
+                        <image href="img/Leaving Patterns/pattern7.svg" x="491.2" y="411.2"></image>
+                        <image href="img/Leaving Patterns/pattern6.svg" x="551.2" y="411.2"></image>
+                        <image href="img/Leaving Patterns/pattern1.svg" x="491.2" y="471.2"></image>
+                        <image href="img/Leaving Patterns/pattern8.svg" x="551.2" y="471.2"></image>
+                    </g>
+                    <g class="pattern"> <!--Bottom-Middle-->
+                        <image href="img/Leaving Patterns/pattern4.svg" x="291.2" y="611.2"></image>
+                        <image href="img/Leaving Patterns/pattern1.svg" x="351.2" y="611.2"></image>
+                        <image href="img/Leaving Patterns/pattern8.svg" x="291.2" y="671.2"></image>
+                        <image href="img/Leaving Patterns/pattern6.svg" x="351.2" y="671.2"></image>
+                    </g>
+                    <g class="pattern"> <!--Bottom-Left-->
+                        <image href="img/Leaving Patterns/pattern6.svg" x="10" y="812.4"></image>
+                        <image href="img/Leaving Patterns/pattern4.svg" x="70" y="812.4"></image>
+                        <image href="img/Leaving Patterns/pattern7.svg" x="10" y="872.4"></image>
+                        <image href="img/Leaving Patterns/pattern1.svg" x="70" y="872.4"></image>
+                    </g>
+                    <g class="pattern"> <!--Bottom-Right-->
+                        <image href="img/Leaving Patterns/pattern5.svg" x="572.4" y="812.4"></image>
+                        <image href="img/Leaving Patterns/pattern2.svg" x="632.4" y="812.4"></image>
+                        <image href="img/Leaving Patterns/pattern4.svg" x="572.4" y="872.4"></image>
+                        <image href="img/Leaving Patterns/pattern3.svg" x="632.4" y="872.4"></image>
+                    </g>
+                    <g>
+                        <path d="M20,130 L20,812.4"></path>
+                        <path d="M60,812.4 L60,130"></path>
+                        <path d="M642.4,130 L642.4,812.4"></path>
+                        <path d="M682.4,812.4 L682.4,130"></path>
+
+                        <path d="M572.4,20 L130,20"></path>
+                        <path d="M130,60 L572.4,60"></path>
+                        <path d="M572.4,882.4 L130,882.4"></path>
+                        <path d="M130,922.4 L572.4,922.4"></path>
+
+                        <path d="M291.2,226.2 L130,75"></path>
+                        <path d="M130,115 L291.2,256.2"></path>
+                        <path d="M115,130 L136.2,411.2"></path>
+                        <path d="M106.2,411.2 L85,130"></path>
+
+                        <path d="M411.2,226.2 L572.4,75"></path>
+                        <path d="M572.4,115 L411.2,256.2"></path>
+                        <path d="M587.4,130 L566.2,411.2"></path>
+                        <path d="M596.2,411.2 L617.4,130"></path>
+
+                        <path d="M587.4,812.4 L566.2,531.2"></path>
+                        <path d="M596.2,531.2 L617.4,812.4"></path>
+                        <path d="M572.4,827.4 L411.2,686.2"></path>
+                        <path d="M411.2,716.2 L572.4,857.4"></path>
+
+                        <path d="M115,812.4 L136.2,531.2"></path>
+                        <path d="M106.2,531.2 L85,812.4"></path>
+                        <path d="M130,827.4 L291.2,686.2"></path>
+                        <path d="M291.2,716.2 L130,857.4"></path>
+
+                        <path d="M291.2,316.2 L196.2,411.2"></path>
+                        <path d="M166.2,411.2 L291.2,286.2"></path>
+
+                        <path d="M411.2,626.2 L506.2,531.2"></path>
+                        <path d="M536.2,531.2 L411.2,656.2"></path>
+
+                        <path d="M381.2,411.2 L381.2,331.2"></path>
+                        <path d="M411.2,501.2 L491.2,501.2"></path>
+                        <path d="M321.2,531.2 L321.2,611.2"></path>
+                        <path d="M291.2,441.2 L211.2,441.2"></path>
+
+                        <path d="M321.2,331.2 L321.2,411.2"></path>
+                        <path d="M491.2,441.2 L411.2,441.2"></path>
+                        <path d="M381.2,611.2 L381.2,531.2"></path>
+                        <path d="M211.2,501.2 L291.2,501.2"></path>
+                    </g>
+                    <g>
+                        <circle cx="20" cy="471.2" r="16" stroke="#888" stroke-width="3"></circle> <text x="20" y="471.2" transform="translate(-7 7)"></text>
+                        <circle cx="60" cy="471.2" r="16" stroke="#888" stroke-width="3"></circle> <text x="60" y="471.2" transform="translate(-7 7)"></text>
+                        <circle cx="642.4" cy="471.2" r="16" stroke="#888" stroke-width="3"></circle> <text x="642.4" y="471.2" transform="translate(-7 7)"></text>
+                        <circle cx="682.4" cy="471.2" r="16" stroke="#888" stroke-width="3"></circle> <text x="682.4" y="471.2" transform="translate(-7 7)"></text>
+
+                        <circle cx="351.2" cy="20" r="16" stroke="#888" stroke-width="3"></circle> <text x="351.2" y="20" transform="translate(-7 7)"></text>
+                        <circle cx="351.2" cy="60" r="16" stroke="#888" stroke-width="3"></circle> <text x="351.2" y="60" transform="translate(-7 7)"></text>
+                        <circle cx="351.2" cy="882.4" r="16" stroke="#888" stroke-width="3"></circle> <text x="351.2" y="882.4" transform="translate(-7 7)"></text>
+                        <circle cx="351.2" cy="922.4" r="16" stroke="#888" stroke-width="3"></circle> <text x="351.2" y="922.4" transform="translate(-7 7)"></text>
+
+                        <circle cx="237.47" cy="175.8" r="16" stroke="#888" stroke-width="3"></circle> <text x="237.47" y="175.8" transform="translate(-7 7)"></text>
+                        <circle cx="183.73" cy="162.07" r="16" stroke="#888" stroke-width="3"></circle> <text x="183.73" y="162.07" transform="translate(-7 7)"></text>
+                        <circle cx="122.07" cy="223.73" r="16" stroke="#888" stroke-width="3"></circle> <text x="122.07" y="223.73" transform="translate(-7 7)"></text>
+                        <circle cx="99.13" cy="317.47" r="16" stroke="#888" stroke-width="3"></circle> <text x="99.13" y="317.47" transform="translate(-7 7)"></text>
+
+                        <circle cx="464.93" cy="175.8" r="16" stroke="#888" stroke-width="3"></circle> <text x="464.93" y="175.8" transform="translate(-7 7)"></text>
+                        <circle cx="518.67" cy="162.07" r="16" stroke="#888" stroke-width="3"></circle> <text x="518.67" y="162.07" transform="translate(-7 7)"></text>
+                        <circle cx="580.33" cy="223.73" r="16" stroke="#888" stroke-width="3"></circle> <text x="580.33" y="223.73" transform="translate(-7 7)"></text>
+                        <circle cx="603.27" cy="317.47" r="16" stroke="#888" stroke-width="3"></circle> <text x="603.27" y="317.47" transform="translate(-7 7)"></text>
+
+                        <circle cx="580.33" cy="718.67" r="16" stroke="#888" stroke-width="3"></circle> <text x="580.33" y="718.67" transform="translate(-7 7)"></text>
+                        <circle cx="603.27" cy="624.93" r="16" stroke="#888" stroke-width="3"></circle> <text x="603.27" y="624.93" transform="translate(-7 7)"></text>
+                        <circle cx="518.67" cy="780.33" r="16" stroke="#888" stroke-width="3"></circle> <text x="518.67" y="780.33" transform="translate(-7 7)"></text>
+                        <circle cx="464.93" cy="763.27" r="16" stroke="#888" stroke-width="3"></circle> <text x="464.93" y="763.27" transform="translate(-7 7)"></text>
+
+                        <circle cx="122.07" cy="718.67" r="16" stroke="#888" stroke-width="3"></circle> <text x="122.07" y="718.67" transform="translate(-7 7)"></text>
+                        <circle cx="99.13" cy="624.93" r="16" stroke="#888" stroke-width="3"></circle> <text x="99.13" y="624.93" transform="translate(-7 7)"></text>
+                        <circle cx="183.73" cy="780.33" r="16" stroke="#888" stroke-width="3"></circle> <text x="183.73" y="780.33" transform="translate(-7 7)"></text>
+                        <circle cx="237.47" cy="763.27" r="16" stroke="#888" stroke-width="3"></circle> <text x="237.47" y="763.27" transform="translate(-7 7)"></text>
+
+                        <circle cx="259.53" cy="347.87" r="16" stroke="#888" stroke-width="3"></circle> <text x="259.53" y="347.87" transform="translate(-7 7)"></text>
+                        <circle cx="207.87" cy="369.53" r="16" stroke="#888" stroke-width="3"></circle> <text x="207.87" y="369.53" transform="translate(-7 7)"></text>
+                        <circle cx="442.87" cy="594.53" r="16" stroke="#888" stroke-width="3"></circle> <text x="442.87" y="594.53" transform="translate(-7 7)"></text>
+                        <circle cx="494.53" cy="572.87" r="16" stroke="#888" stroke-width="3"></circle> <text x="494.53" y="572.87" transform="translate(-7 7)"></text>
+
+                        <circle cx="381.2" cy="371.2" r="16" stroke="#888" stroke-width="3"></circle> <text x="381.2" y="371.2" transform="translate(-7 7)"></text>
+                        <circle cx="451.2" cy="501.2" r="16" stroke="#888" stroke-width="3"></circle> <text x="451.2" y="501.2" transform="translate(-7 7)"></text>
+                        <circle cx="321.2" cy="571.2" r="16" stroke="#888" stroke-width="3"></circle> <text x="321.2" y="571.2" transform="translate(-7 7)"></text>
+                        <circle cx="251.2" cy="441.2" r="16" stroke="#888" stroke-width="3"></circle> <text x="251.2" y="441.2" transform="translate(-7 7)"></text>
+
+                        <circle cx="321.2" cy="371.2" r="16" stroke="#888" stroke-width="3"></circle> <text x="321.2" y="371.2" transform="translate(-7 7)"></text>
+                        <circle cx="451.2" cy="441.2" r="16" stroke="#888" stroke-width="3"></circle> <text x="451.2" y="441.2" transform="translate(-7 7)"></text>
+                        <circle cx="381.2" cy="571.2" r="16" stroke="#888" stroke-width="3"></circle> <text x="381.2" y="571.2" transform="translate(-7 7)"></text>
+                        <circle cx="251.2" cy="501.2" r="16" stroke="#888" stroke-width="3"></circle> <text x="251.2" y="501.2" transform="translate(-7 7)"></text>
+                    </g>
+                </svg>
+            </div>
+            <div class="page-footer relative-footer">3</div>
+        </div>
+    </div>
+</body>
+</html>
