@@ -1712,6 +1712,62 @@ let parseData = [
 		]
 	},
 	{
+		moduleID: "AreaSplitNeedy",
+		loggingTag: "Area Split",
+		matches: [
+			{
+				regex: /^Grid:$/,
+				handler: function (matches, module) {
+					const colors = {
+						R: "#ff0000",
+						Y: "#ffd800",
+						G: "#00ff66",
+						B: "#0cdaff"
+					};
+					let outerBorder = true;
+					let regionBorders = true;
+					let grid = readTaggedLines(5);
+					let svg = $("<svg viewBox='0 0 800 500'>")
+						.attr("width", 240)
+						.attr("shape-rendering", "crispEdges")
+						.css("display", "block")
+						.css("margin-top", "8px");
+
+					if (outerBorder)
+						svg.css("border", "2px solid black")
+
+					for (let row = 0; row < 5; row++) {
+						for (let col = 0; col < 8; col++) {
+							$SVG("<rect>").attr("fill", colors[grid[row][col]]).attr("width", 100).attr("height", 100).attr("x", col * 100).attr("y", row * 100).appendTo(svg);
+						}
+					}
+
+					if (regionBorders) {
+						let drawLine = (x1, y1, x2, y2) => {
+							$SVG("<line>").attr({ x1: x1, y1: y1, x2: x2, y2: y2, stroke: "#000", "stroke-width": 6, "stroke-linecap": "round" }).appendTo(svg);
+						}
+						for (let row = 0; row < 5; row++) {
+							for (let col = 0; col < 8; col++) {
+								let x = col * 100;
+								let y = row * 100;
+
+								if (col < 7 && grid[row][col] !== grid[row][col + 1])
+									drawLine(x + 100, y, x + 100, y + 100);
+
+								if (row < 4 && grid[row][col] != grid[row + 1][col])
+									drawLine(x, y + 100, x + 100, y + 100);
+							}
+						}
+					}
+
+					module.push({ label: matches.input, obj: svg });
+					return true;
+				}
+			},
+			{ regex: /.+/ }
+		]
+	},
+	{
 		moduleID: "TheArena",
 		loggingTag: "The Arena",
 		matches: [
