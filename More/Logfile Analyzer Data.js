@@ -7676,7 +7676,7 @@ let parseData = [
         loggingTag: "Endacopia",
         matches: [
             {
-                regex: /(Stage #\d+ rule:) (.*)/,
+                regex: /^(Stage #\d+ rule:) (.*)$/,
                 handler: function (matches, module) {
                     const symbols = Array.from(' !^%$*XSOLVEDYNACPIsZ>~#+|r?0123456');
                     const $container = $(`<div class="endacopia rules screen">`);
@@ -7696,7 +7696,7 @@ let parseData = [
                 },
             },
             {
-                regex: /(Stage #(\d+) grid:) (.*)/,
+                regex: /^(Stage #(\d+) grid:) (.*)$/,
                 handler: function (matches, module) {
                     const symbols = Array.from(' !^%$*XSOLVEDYNACPIsZ>~#+|r?0123456');
                     const $grid = $(`<div class="endacopia grid screen">`);
@@ -7721,7 +7721,7 @@ let parseData = [
                 },
             },
             {
-                regex: /(Submitted:) (.*)/,
+                regex: /^(Submitted:) (.*)$/,
                 handler: function (matches, module) {
                     const symbols = Array.from(' !^%$*XSOLVEDYNACPIsZ>~#+|r?0123456');
                     const $grid = $(`<div class="endacopia grid screen">`);
@@ -7746,7 +7746,7 @@ let parseData = [
                 },
             },
             {
-                regex: /Strike! (.*)*/,
+                regex: /^Strike! (.*)*$/,
                 handler: function (matches, module) {
                     const strike = $(`<span class="endacopia indicator strike">`);
                     const res = $(`<div class="endacopia custom-label">`);
@@ -7756,7 +7756,7 @@ let parseData = [
                 },
             },
             {
-                regex: /Stage Solved/,
+                regex: /^Stage Solved$/,
                 handler: function (matches, module) {
                     const strike = $(`<span class="endacopia indicator solve">`);
                     const res = $(`<div class="endacopia custom-label">`);
@@ -7765,7 +7765,17 @@ let parseData = [
                     return true;
                 },
             },
-            { regex: /.+/ },
+            {
+                regex: /^Full Reset$/,
+                handler: function (matches, module) {
+                    const res = $(`<div class="endacopia full-reset">`);
+                    res.append($(`<div>`).text("Full Reset"));
+                    res.append($(`<hr/>`));
+                    module.push({ obj: res });
+                    return true;
+                },
+            },
+            { regex: /^.+$/ },
         ],
     },
 	{
