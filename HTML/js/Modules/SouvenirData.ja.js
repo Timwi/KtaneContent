@@ -233,6 +233,7 @@ let SouvenirModuleData = [
 	{ original: "The Gamepad",	name: "ゲームパッド",	id: "TheGamepadModule",	questions: ["数字は？"] },
 	{ original: "Garfield Kart",	name: "ガーフィールドカート",	id: "garfieldKart",	questions: ["コース名は？", "パズルのピースの数は？"] },
 	{ original: "The Garnet Thief",	name: "宝石泥棒",	id: "theGarnetThief",	questions: ["各参加者が選んだと主張している派閥はどれだった？"] },
+	{ original: "Genre Recreation",	name: "Genre Recreation",	id: "GenreRecreation",	questions: ["What were the prefix, adjective and style?"] },
 	{ original: "Geometry Dash",	name: "Geometry Dash",	id: "geometryDashModule",	questions: ["Which level was featured?"] },
 	{ original: "Ghost Movement",	name: "ゴーストの移動",	id: "ghostMovement",	questions: ["パックマンとゴーストの位置は？"] },
 	{ original: "Giants Cipher",	name: "巨大暗号",	id: "GiantsCipher",	questions: ["表示されたキーワードは？"] },

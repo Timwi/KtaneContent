@@ -221,6 +221,7 @@ let SouvenirModuleData = [
 	{ original: "Yellow Arrows",	name: "Gelbe Pfeile",	id: "yellowArrowsModule",	questions: ["Welcher Buchstabe entsprach der Startreihe?"] },
 	{ original: "Yellow Button’t",	name: "Gelber Knopf Mal Anders",	id: "yellowbuttont",	questions: ["Wie lautete der Dateiname?"] },
 	{ original: "Money Game",	name: "Geldspiel",	id: "MoneyGame",	questions: ["Welche Phrasen kamen vor?"] },
+	{ original: "Genre Recreation",	name: "Genre-Nachbildung",	id: "GenreRecreation",	questions: ["Wie lauteten das Präfix, das Adjektiv und der Stil?"] },
 	{ original: "Geometry Dash",	name: "Geometry Dash",	id: "geometryDashModule",	questions: ["Welches Level kam vor?"] },
 	{ original: "Ordered Keys",	name: "Geordnete Tasten",	id: "orderedKeys",	questions: ["In welcher Stufe hatte welche Taste welche Farbe, Aufschrift und Aufschriftfarbe?"] },
 	{ original: "Stacked Sequences",	name: "Gestapelte Folgen",	id: "stackedSequences",	questions: ["Welche Signale kamen in der kombinierten Folge vor?"] },

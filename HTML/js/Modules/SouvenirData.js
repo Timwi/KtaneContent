@@ -233,6 +233,7 @@ let SouvenirModuleData = [
 	{ name: "The Gamepad",	id: "TheGamepadModule",	questions: ["What were the numbers?"] },
 	{ name: "Garfield Kart",	id: "garfieldKart",	questions: ["What was the name of the track?", "How many puzzle pieces were there?"] },
 	{ name: "The Garnet Thief",	id: "theGarnetThief",	questions: ["Which faction did each competitor claim to have chosen?"] },
+	{ name: "Genre Recreation",	id: "GenreRecreation",	questions: ["What were the prefix, adjective and style?"] },
 	{ name: "Geometry Dash",	id: "geometryDashModule",	questions: ["Which level was featured?"] },
 	{ name: "Ghost Movement",	id: "ghostMovement",	questions: ["Where were Pac-Man and the ghosts?"] },
 	{ name: "Giants Cipher",	id: "GiantsCipher",	questions: ["What was the displayed keyword?"] },

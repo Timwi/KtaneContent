@@ -193,6 +193,7 @@ let SouvenirModuleData = [
 	{ original: "Game of Life Cruel",	name: "Game of Life Cruel",	id: "GameOfLifeCruel",	questions: ["Which color combinations occurred?"] },
 	{ original: "Garfield Kart",	name: "Garfield Kart",	id: "garfieldKart",	questions: ["Какое было название трассы?", "Сколько было частей пазла?"] },
 	{ original: "The Garnet Thief",	name: "The Garnet Thief",	id: "theGarnetThief",	questions: ["Which faction did each competitor claim to have chosen?"] },
+	{ original: "Genre Recreation",	name: "Genre Recreation",	id: "GenreRecreation",	questions: ["What were the prefix, adjective and style?"] },
 	{ original: "Geometry Dash",	name: "Geometry Dash",	id: "geometryDashModule",	questions: ["Which level was featured?"] },
 	{ original: "Ghost Movement",	name: "Ghost Movement",	id: "ghostMovement",	questions: ["Где был Pac-Man и призраки?"] },
 	{ original: "Giants Cipher",	name: "Giants Cipher",	id: "GiantsCipher",	questions: ["What was the displayed keyword?"] },
