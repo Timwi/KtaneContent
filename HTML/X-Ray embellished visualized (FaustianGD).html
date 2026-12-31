@@ -1,0 +1,420 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="initial-scale=1">
+    <title>X-Ray embellished visualized (FaustianGD) — Keep Talking and Nobody Explodes Module</title>
+    <link rel="stylesheet" type="text/css" href="css/font.css">
+    <link rel="stylesheet" type="text/css" href="css/normalize.css">
+    <link rel="stylesheet" type="text/css" href="css/main.css">
+    <script src="js/ktane-utils.js"></script>
+    <style>
+        table {
+            margin: 0.4em auto;
+            border-collapse: collapse;
+        }
+        ul, ol {
+            margin-top: 0.4em;
+        }
+        .vspace { height: 4mm; }
+
+        /* Section C: Reference Tables (Page 2) — sized to fit cleanly without overflow */
+        .ref-layout {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            align-items: center;
+        }
+        .ref-layout h3 {
+            margin: 4px 0 3px;
+        }
+        table.pos-table {
+            margin: 0 auto;
+        }
+        table.pos-table td {
+            width: 54px;
+            height: 54px;
+            padding: 4px;
+            text-align: center;
+            vertical-align: middle;
+        }
+        table.pos-table svg {
+            width: 38px;
+            height: 38px;
+            display: block;
+            margin: 0 auto;
+        }
+
+        table.grid-table {
+            margin: 0 auto;
+            font-size: 13px;
+        }
+        table.grid-table th,
+        table.grid-table td {
+            width: 38px;
+            height: 34px;
+            padding: 2px;
+            text-align: center;
+            vertical-align: middle;
+        }
+        table.grid-table th svg {
+            width: 26px;
+            height: 26px;
+            display: block;
+            margin: 0 auto;
+        }
+        table.grid-table th.corner {
+            border: none;
+            background: transparent;
+        }
+
+        /* Section D: X-Ray Scrolls (Page 3) — 7 columns to fit all 33 cleanly */
+        .scroll-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            align-items: center;
+            justify-content: center;
+            margin: 0.3em 0 0.5em;
+            font-size: 10.5px;
+        }
+        .scroll-controls button {
+            padding: 2px 7px;
+            font-size: 10.5px;
+            cursor: pointer;
+        }
+        .scroll-controls button.active {
+            font-weight: bold;
+            outline: 2px solid currentColor;
+        }
+        .symbol-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+            margin: 0.3em 0;
+        }
+        .symbol-cell {
+            border: 1px solid #444;
+            padding: 2px;
+            text-align: center;
+            font-size: 8.5px;
+            line-height: 1.1;
+            break-inside: avoid;
+        }
+        .symbol-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            margin-bottom: 2px;
+            font-weight: bold;
+            white-space: nowrap;
+            overflow: hidden;
+        }
+        .symbol-ref {
+            width: 12px;
+            height: 12px;
+            flex-shrink: 0;
+        }
+        .xray-bed {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            max-height: 78px;
+            border: 1px solid #2b3a30;
+            background: #060a07;
+            overflow: hidden;
+        }
+        .xray-scroller {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .xray-scroller svg {
+            width: 82%;
+            height: 82%;
+            color: #00e676;
+            filter: drop-shadow(0 0 2px rgba(0, 230, 118, 0.45));
+        }
+        .xray-mask {
+            position: absolute;
+            left: 0;
+            width: 100%;
+            background: #060a07;
+            pointer-events: none;
+            z-index: 2;
+            transition: opacity 0.2s;
+        }
+        .xray-bed.revealed .xray-mask {
+            opacity: 0.22;
+        }
+        .xray-slit {
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 100%;
+            border-top: 1px solid rgba(0, 230, 118, 0.7);
+            border-bottom: 1px solid rgba(0, 230, 118, 0.7);
+            pointer-events: none;
+            z-index: 3;
+        }
+        .dark .symbol-cell {
+            border-color: #666;
+        }
+        .page-footer::before { content: 'Page '; }
+        .page-footer::after { content: ' of 3'; }
+    </style>
+</head>
+<body>
+    <div class="section">
+        <div class="page page-bg-01">
+            <div class="page-header">
+                <span class="page-header-doc-title">Keep Talking and Nobody Explodes Mod</span>
+                <span class="page-header-section-title">X-Ray</span>
+            </div>
+            <div class="page-content">
+                <img src="img/Component/X-Ray embellished visualized.svg" class="diagram">
+                <h2>On the Subject of X-Ray</h2>
+                <p class="flavour-text">“What do you mean, ‘you guys’, its ME, the DEFUSER, that have to SUFFER” — Vulcan</p>
+
+                <h3>Section A: Introduction</h3>
+                <p>
+                    This module displays a thin line showing random dashes and lines, along with 5 buttons labeled <b>1–5</b>.<br>
+                    <b>Objective:</b> To press the correct button.
+                </p>
+
+                <h3>Section B: Step by Step</h3>
+                <ol>
+                    <li>Identify the three displayed symbols on the thin line.</li>
+                    <li>Sort them into the groups: <b>Position Symbol</b>, <b>Row Symbol</b>, or <b>Column Symbol</b>.</li>
+                    <li>Depending on the Row and Column Symbols you get, trace the number in <b>Table B: Grid</b>.</li>
+                    <li>The space you get is your starting point; use the Position Symbol in <b>Table A: Position</b> to move the highlight to any one adjacent space (e.g., center Cross/X stays on the starting point; Crescent moves one space up).</li>
+                    <li>Press the number highlighted last.</li>
+                </ol>
+            </div>
+            <div class="page-footer relative-footer">1</div>
+        </div>
+
+        <div class="page page-bg-02">
+            <div class="page-header">
+                <span class="page-header-doc-title">Keep Talking and Nobody Explodes Mod</span>
+                <span class="page-header-section-title">X-Ray</span>
+            </div>
+            <div class="page-content">
+                <h2>Section C: Reference Table</h2>
+                <div class="ref-layout">
+                    <div>
+                        <h3 class="centered">Table A: Position</h3>
+                        <div id="pos-table-container"></div>
+                    </div>
+                    <div>
+                        <h3 class="centered">Table B: Grid</h3>
+                        <div id="grid-table-container"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="page-footer relative-footer">2</div>
+        </div>
+
+        <div class="page page-bg-03">
+            <div class="page-header">
+                <span class="page-header-doc-title">Keep Talking and Nobody Explodes Mod</span>
+                <span class="page-header-section-title">X-Ray</span>
+            </div>
+            <div class="page-content">
+                <h2>Section D: Cheatsheet</h2>
+                <div class="scroll-controls">
+                    <button id="xray-m0" class="active" type="button">Top to Bottom</button>
+                    <button id="xray-m1" type="button">Bottom to Top</button>
+                    <button id="xray-m2" type="button">Alternating</button>
+                    <label>Speed: <input type="range" id="xray-spd" min="1" max="10" step="0.2" value="1"></label>
+                    <label>Line: <input type="range" id="xray-slt" min="1" max="10" value="1"></label>
+                    <button id="xray-rev" type="button">Reveal Scrolling Shape</button>
+                </div>
+                <div id="symbol-grid" class="symbol-grid"></div>
+            </div>
+            <div class="page-footer relative-footer">3</div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const c = "currentColor";
+            const syms = [
+                ["Zhe", `<defs><clipPath id="zclip"><rect x="10" y="16" width="80" height="68"/></clipPath></defs><g clip-path="url(#zclip)"><path d="M50 10V90M14 10L86 90M86 10L14 90" stroke="${c}" stroke-width="14"/></g>`],
+                ["Crescent", `<path d="M68 20A34 34 0 1 0 68 80A26 26 0 1 1 68 20Z" fill="${c}"/>`],
+                ["Circle", `<circle cx="50" cy="50" r="36" fill="${c}"/>`],
+                ["Ring", `<circle cx="50" cy="50" r="30" fill="none" stroke="${c}" stroke-width="14"/>`],
+                ["Cross", `<path d="M25 25L75 75M75 25L25 75" stroke="${c}" stroke-width="18"/>`],
+                ["Boxed X", `<rect x="20" y="20" width="60" height="60" fill="none" stroke="${c}" stroke-width="10"/><path d="M20 20L80 80M80 20L20 80" stroke="${c}" stroke-width="10"/>`],
+                ["Arrows", `<path d="M28 50H72" stroke="${c}" stroke-width="14"/><polygon points="12,50 34,30 34,70" fill="${c}"/><polygon points="88,50 66,30 66,70" fill="${c}"/>`],
+                ["Diamond", `<polygon points="50,14 80,50 50,86 20,50" fill="${c}"/>`],
+                ["Hexagram", `<polygon points="50,14 82,70 18,70" fill="${c}"/><polygon points="50,86 82,30 18,30" fill="${c}"/>`],
+                ["Tri Up", `<polygon points="50,18 84,80 16,80" fill="${c}"/>`],
+                ["Tri Down", `<polygon points="50,82 84,20 16,20" fill="${c}"/>`],
+                ["Slash Ring", `<circle cx="50" cy="50" r="32" fill="none" stroke="${c}" stroke-width="11"/><path d="M68 24L32 76" stroke="${c}" stroke-width="11"/>`],
+                ["Backslash Ring", `<circle cx="50" cy="50" r="32" fill="none" stroke="${c}" stroke-width="11"/><path d="M32 24L68 76" stroke="${c}" stroke-width="11"/>`],
+                ["Arrow Up-Left", `<path d="M76 76L36 36" stroke="${c}" stroke-width="13" stroke-linecap="square"/><polygon points="18,18 68,18 18,68" fill="${c}"/>`],
+                ["Arrow Down-Left", `<path d="M76 24L36 64" stroke="${c}" stroke-width="13" stroke-linecap="square"/><polygon points="18,82 18,32 68,82" fill="${c}"/>`],
+                ["Arrow Up-Right", `<path d="M24 76L64 36" stroke="${c}" stroke-width="13" stroke-linecap="square"/><polygon points="82,18 32,18 82,68" fill="${c}"/>`],
+                ["Arrow Down-Right", `<path d="M24 24L64 64" stroke="${c}" stroke-width="13" stroke-linecap="square"/><polygon points="82,82 82,32 32,82" fill="${c}"/>`],
+                ["Hollow Tri Up", `<polygon points="50,18 67,49 33,49" fill="${c}"/><polygon points="33,49 50,80 16,80" fill="${c}"/><polygon points="67,49 84,80 50,80" fill="${c}"/>`],
+                ["Hollow Tri Dn", `<polygon points="16,20 50,20 33,51" fill="${c}"/><polygon points="50,20 84,20 67,51" fill="${c}"/><polygon points="33,51 67,51 50,82" fill="${c}"/>`],
+                ["Chevron Up", `<path d="M20 75L50 25L80 75" fill="none" stroke="${c}" stroke-width="13" stroke-linejoin="miter"/>`],
+                ["Chevron Down", `<path d="M20 25L50 75L80 25" fill="none" stroke="${c}" stroke-width="13" stroke-linejoin="miter"/>`],
+                ["5-Star", `<polygon points="50,12 61,38 88,38 66,55 74,82 50,66 26,82 34,55 12,38 39,38" fill="${c}"/>`],
+                ["Lightning", `<polygon points="58,12 24,54 48,54 40,88 76,44 52,44" fill="${c}"/>`],
+                ["Peace", `<circle cx="50" cy="50" r="34" fill="none" stroke="${c}" stroke-width="9"/><path d="M50 16V84M50 50L26 74M50 50L74 74" stroke="${c}" stroke-width="9"/>`],
+                ["Bowling Ball", `<circle cx="50" cy="50" r="35" fill="${c}"/><circle cx="38" cy="62" r="5" fill="#060a07"/><circle cx="62" cy="62" r="5" fill="#060a07"/>`],
+                ["Iron", `<path d="M28 28H70L79 80H18C18 54 38 48 73 48" fill="none" stroke="${c}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>`],
+                ["Letter A", `<path d="M41 18H59L83 84H65L60 69H40L35 84H17ZM50 35L44 55H56Z" fill="${c}"/>`],
+                ["Letter Z", `<path d="M20 20H80V34L41 70H80V84H20V70L59 34H20Z" fill="${c}"/>`],
+                ["3-Dots", `<path d="M50 30L31 64M50 30L69 64M31 64L69 64" stroke="${c}" stroke-width="9" stroke-linecap="round"/><circle cx="50" cy="30" r="12.5" fill="${c}"/><circle cx="31" cy="64" r="12.5" fill="${c}"/><circle cx="69" cy="64" r="12.5" fill="${c}"/>`],
+                ["Heart", `<path d="M50 91C50 91 15 62 15 36A17.5 17.5 0 0 1 50 31A17.5 17.5 0 0 1 85 36C85 62 50 91 50 91Z" fill="${c}"/>`],
+                ["Letter N", `<path d="M20 84V18H36L64 60V18H80V84H64L36 42V84Z" fill="${c}"/>`],
+                ["Speech", `<ellipse cx="50" cy="45" rx="35" ry="27" fill="${c}"/><polygon points="34,68 24,84 50,70" fill="${c}"/>`],
+                ["Pin / Q", `<circle cx="50" cy="42" r="24" fill="none" stroke="${c}" stroke-width="11"/><path d="M50 66V88" stroke="${c}" stroke-width="11"/>`]
+            ];
+
+            const symMap = Object.fromEntries(syms);
+            const makeSvg = (name) => `<svg viewBox="0 0 100 100" aria-label="${name}">${symMap[name]}</svg>`;
+
+            // Table A: Position (3x3)
+            const posGrid = [
+                ["Zhe", "Crescent", "Circle"],
+                ["Ring", "Cross", "Boxed X"],
+                ["Arrows", "Diamond", "Hexagram"]
+            ];
+            let posHtml = `<table class="pos-table">`;
+            posGrid.forEach((row) => {
+                posHtml += `<tr>` + row.map((name) => `<td class="highlightable" title="${name}">${makeSvg(name)}</td>`).join("") + `</tr>`;
+            });
+            posHtml += `</table>`;
+            document.getElementById("pos-table-container").innerHTML = posHtml;
+
+            // Table B: Grid (12x12)
+            const colSyms = [
+                "Tri Up", "Tri Down", "Slash Ring", "Backslash Ring",
+                "Arrow Up-Left", "Arrow Down-Left", "Arrow Up-Right", "Arrow Down-Right",
+                "Hollow Tri Up", "Hollow Tri Dn", "Chevron Up", "Chevron Down"
+            ];
+            const rowData = [
+                ["5-Star",       [2, 1, 5, 2, 5, 2, 5, 3, 5, 2, 5, 3]],
+                ["Lightning",    [4, 5, 4, 3, 4, 3, 4, 2, 1, 4, 3, 2]],
+                ["Peace",        [2, 3, 1, 5, 2, 1, 5, 1, 3, 2, 1, 4]],
+                ["Bowling Ball", [4, 1, 4, 3, 4, 3, 2, 4, 2, 1, 3, 5]],
+                ["Iron",         [3, 2, 5, 2, 1, 2, 5, 1, 5, 4, 5, 2]],
+                ["Letter A",     [4, 5, 1, 4, 3, 5, 3, 2, 3, 2, 3, 4]],
+                ["Letter Z",     [2, 3, 2, 3, 5, 4, 2, 1, 4, 1, 4, 2]],
+                ["3-Dots",       [4, 5, 1, 4, 2, 3, 5, 4, 3, 5, 2, 1]],
+                ["Heart",        [5, 2, 3, 2, 3, 4, 1, 2, 1, 2, 4, 5]],
+                ["Letter N",     [2, 4, 1, 5, 1, 2, 5, 3, 4, 3, 5, 1]],
+                ["Speech",       [5, 3, 5, 3, 2, 3, 1, 4, 2, 5, 2, 4]],
+                ["Pin / Q",      [2, 4, 1, 2, 1, 5, 4, 3, 5, 4, 3, 5]]
+            ];
+
+            let gridHtml = `<table class="grid-table"><tr><th class="corner"></th>`;
+            colSyms.forEach((name) => {
+                gridHtml += `<th title="${name}">${makeSvg(name)}</th>`;
+            });
+            gridHtml += `</tr>`;
+            rowData.forEach(([rowName, nums]) => {
+                gridHtml += `<tr><th title="${rowName}">${makeSvg(rowName)}</th>`;
+                nums.forEach((n) => {
+                    gridHtml += `<td>${n}</td>`;
+                });
+                gridHtml += `</tr>`;
+            });
+            gridHtml += `</table>`;
+            document.getElementById("grid-table-container").innerHTML = gridHtml;
+
+            // Section D: X-Ray Scrolls
+            const grid = document.getElementById("symbol-grid");
+            const beds = [], scrollers = [], tops = [], bots = [], slits = [];
+
+            syms.forEach(([name, path]) => {
+                const svg = `<svg viewBox="0 0 100 100" aria-hidden="true">${path}</svg>`;
+                grid.insertAdjacentHTML(
+                    "beforeend",
+                    `<div class="symbol-cell highlightable">` +
+                        `<div class="symbol-header"><span class="symbol-ref">${svg}</span><span>${name}</span></div>` +
+                        `<div class="xray-bed">` +
+                            `<div class="xray-scroller">${svg}</div>` +
+                            `<div class="xray-mask" style="top:0"></div>` +
+                            `<div class="xray-mask" style="bottom:0"></div>` +
+                            `<div class="xray-slit"></div>` +
+                        `</div>` +
+                    `</div>`
+                );
+            });
+
+            document.querySelectorAll(".xray-bed").forEach((b) => {
+                beds.push(b);
+                scrollers.push(b.children[0]);
+                tops.push(b.children[1]);
+                bots.push(b.children[2]);
+                slits.push(b.children[3]);
+            });
+
+            const MIN_Y = 18, MAX_Y = 112;
+            let mode = 0, y = MIN_Y, dir = 1, rev = false, waitUntil = 0;
+
+            function setSlit(v) {
+                const sh = +v;
+                const pct = ((100 - sh * 2.2) / 2);
+                tops.forEach((m) => (m.style.height = pct + "%"));
+                bots.forEach((m) => (m.style.height = pct + "%"));
+                slits.forEach((s) => (s.style.height = sh + "px"));
+            }
+
+            function setMode(m) {
+                mode = m;
+                waitUntil = 0;
+                [0, 1, 2].forEach((i) => {
+                    document.getElementById("xray-m" + i).classList.toggle("active", i === m);
+                });
+                y = m === 1 ? MAX_Y : MIN_Y;
+                dir = m === 1 ? -1 : 1;
+            }
+
+            document.getElementById("xray-m0").addEventListener("click", () => setMode(0));
+            document.getElementById("xray-m1").addEventListener("click", () => setMode(1));
+            document.getElementById("xray-m2").addEventListener("click", () => setMode(2));
+            document.getElementById("xray-slt").addEventListener("input", (e) => setSlit(e.target.value));
+            document.getElementById("xray-rev").addEventListener("click", (e) => {
+                rev = !rev;
+                e.currentTarget.classList.toggle("active", rev);
+                e.currentTarget.textContent = rev ? "Hide Scrolling Shape" : "Reveal Scrolling Shape";
+                beds.forEach((b) => b.classList.toggle("revealed", rev));
+            });
+
+            setMode(0);
+            setSlit(1);
+
+            (function loop(now) {
+                if (waitUntil > 0) {
+                    if (now >= waitUntil) {
+                        waitUntil = 0;
+                        if (mode === 0) y = MIN_Y;
+                        else if (mode === 1) y = MAX_Y;
+                    }
+                } else {
+                    y += +document.getElementById("xray-spd").value * 0.25 * dir;
+                    if (mode === 0 && y >= MAX_Y) { y = MAX_Y; waitUntil = now + 500; }
+                    else if (mode === 1 && y <= MIN_Y) { y = MIN_Y; waitUntil = now + 500; }
+                    else if (mode === 2) {
+                        if (y >= MAX_Y) { y = MAX_Y; dir = -1; }
+                        else if (y <= MIN_Y) { y = MIN_Y; dir = 1; }
+                    }
+                }
+                const offsetPct = (65 - y) * 0.85;
+                scrollers.forEach((el) => (el.style.transform = `translateY(${offsetPct}%)`));
+                requestAnimationFrame(loop);
+            })(performance.now());
+        })();
+    </script>
+</body>
+</html>
